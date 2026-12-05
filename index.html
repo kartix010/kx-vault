@@ -434,12 +434,6 @@
 
         <!-- Right Controls: Upload + Profile Avatar Pill -->
         <div class="flex items-center gap-2.5 shrink-0">
-          <label class="md:hidden neon-cta px-3.5 py-2 rounded-full text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1.5">
-            <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
-            <span>Upload</span>
-            <input type="file" multiple accept="image/*,video/*,.pdf,.doc,.docx" class="hidden" onchange="KXApp.handleFileSelect(this.files); this.value='';" />
-          </label>
-
           <!-- Top-Right Gmail / User Profile Avatar Trigger -->
           <button data-profile-trigger onclick="KXProfile.toggle()" aria-label="Account & Settings"
             class="relative w-10 h-10 rounded-full p-[2px] bg-gradient-to-tr from-fuchsia-500 via-indigo-500 to-sky-400 cursor-pointer transition hover:scale-105 active:scale-95 shadow-lg shadow-indigo-600/25">
@@ -495,13 +489,11 @@
           <input type="search" oninput="KXApp.setSearch(this.value)" placeholder="Search photos, videos, PDFs..."
             class="w-full px-3 py-2 bg-transparent text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none" />
         </div>
-        <div class="h-6 w-px bg-white/10"></div>
-        <select onchange="KXApp.setSort(this.value)" aria-label="Sort files"
-          class="px-3 py-1.5 rounded-xl bg-slate-900/90 text-xs font-semibold text-slate-200 focus:outline-none cursor-pointer">
-          <option value="newest">Newest</option>
-          <option value="largest">Largest</option>
-          <option value="name">A–Z</option>
-        </select>
+        <label class="spring-btn neon-cta px-3.5 sm:px-4 py-2 rounded-xl text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 shrink-0">
+          <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
+          <span>Upload</span>
+          <input type="file" multiple accept="image/*,video/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt" class="hidden" onchange="KXApp.handleFileSelect(this.files); this.value='';" />
+        </label>
       </div>
 
       <!-- Compact 4-Col Bento Stats (Single Crisp Row!) -->
@@ -576,16 +568,12 @@
       </section>
     </main>
 
-    <!-- iPhone 18 Pro Floating Liquid-Glass Pill Dock -->
-    <nav class="md:hidden fixed left-3 right-3 bottom-3 z-40 liquid-dock rounded-[26px] px-2 py-1.5 flex items-center justify-around text-[10px] font-bold" style="margin-bottom: env(safe-area-inset-bottom);">
-      <button data-nav="all" onclick="KXApp.setView('all')" class="spring-btn px-3 py-1.5 rounded-2xl border border-transparent flex flex-col items-center gap-0.5 min-w-[52px]"><i data-lucide="layout-grid" class="w-4 h-4"></i><span>All</span></button>
-      <button data-nav="photo" onclick="KXApp.setView('photo')" class="spring-btn px-3 py-1.5 rounded-2xl border border-transparent flex flex-col items-center gap-0.5 min-w-[52px]"><i data-lucide="image" class="w-4 h-4"></i><span>Photos</span></button>
-      <label class="dock-orb -mt-6 w-12 h-12 rounded-full text-white flex items-center justify-center cursor-pointer shrink-0" aria-label="Upload files">
-        <i data-lucide="plus" class="w-6 h-6 stroke-[2.5]"></i>
-        <input type="file" multiple accept="image/*,video/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt" class="hidden" onchange="KXApp.handleFileSelect(this.files); this.value='';" />
-      </label>
-      <button data-nav="video" onclick="KXApp.setView('video')" class="spring-btn px-3 py-1.5 rounded-2xl border border-transparent flex flex-col items-center gap-0.5 min-w-[52px]"><i data-lucide="film" class="w-4 h-4"></i><span>Videos</span></button>
-      <button data-nav="document" onclick="KXApp.setView('document')" class="spring-btn px-3 py-1.5 rounded-2xl border border-transparent flex flex-col items-center gap-0.5 min-w-[52px]"><i data-lucide="file-text" class="w-4 h-4"></i><span>Docs</span></button>
+    <!-- iPhone Pro Flush Frosted Bottom Navigation Bar -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-950/88 backdrop-blur-2xl border-t border-white/10 px-3 pt-2 safe-bottom flex items-center justify-around text-[10.5px] font-bold shadow-[0_-10px_30px_rgba(0,0,0,0.45)]">
+      <button data-nav="all" onclick="KXApp.setView('all')" class="spring-btn flex-1 max-w-[84px] py-1.5 rounded-xl border border-transparent flex flex-col items-center gap-0.5"><i data-lucide="layout-grid" class="w-4 h-4"></i><span>All</span></button>
+      <button data-nav="photo" onclick="KXApp.setView('photo')" class="spring-btn flex-1 max-w-[84px] py-1.5 rounded-xl border border-transparent flex flex-col items-center gap-0.5"><i data-lucide="image" class="w-4 h-4"></i><span>Photos</span></button>
+      <button data-nav="video" onclick="KXApp.setView('video')" class="spring-btn flex-1 max-w-[84px] py-1.5 rounded-xl border border-transparent flex flex-col items-center gap-0.5"><i data-lucide="film" class="w-4 h-4"></i><span>Videos</span></button>
+      <button data-nav="document" onclick="KXApp.setView('document')" class="spring-btn flex-1 max-w-[84px] py-1.5 rounded-xl border border-transparent flex flex-col items-center gap-0.5"><i data-lucide="file-text" class="w-4 h-4"></i><span>Docs</span></button>
     </nav>
   </div>
 
