@@ -466,7 +466,7 @@
           <div class="min-w-0">
             <div class="md:hidden font-display text-[17px] font-extrabold tracking-tight leading-tight truncate"><span class="chrome-grad">Private</span> <span class="vault-grad">Vault</span></div>
             <div class="flex items-center gap-2">
-              <h2 id="view-title" class="font-display text-xs md:text-[26px] font-semibold md:font-extrabold chrome-grad tracking-tight truncate">All Private Files</h2>
+              <h2 id="view-title" class="font-display text-xs md:text-[26px] font-semibold md:font-extrabold chrome-grad tracking-tight leading-normal py-0.5 truncate">All Private Files</h2>
               <span id="demo-mode-pill" class="hidden px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-[9.5px] font-extrabold">DEMO</span>
             </div>
           </div>
@@ -592,19 +592,72 @@
         <div id="media-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5"></div>
       </section>
 
-      <!-- SaaS Plans Section -->
-      <section id="plans-section" class="hidden">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
-          <div>
-            <h3 class="font-display text-2xl font-extrabold chrome-grad tracking-tight">Upgrade Your Private Cloud</h3>
-            <p class="text-xs text-slate-400 mt-1">Instant expansion • Zero data migration • 100% private encrypted storage</p>
+      <!-- Full-Page Flagship SaaS Plans Section -->
+      <section id="plans-section" class="hidden min-h-[calc(100vh-140px)] flex flex-col justify-between gap-6 pb-4">
+        <div>
+          <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+            <div>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-[11px] font-bold text-sky-300 mb-2.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> KX Private Cloud Membership
+              </div>
+              <p class="text-xs sm:text-sm text-slate-400">Instant cloud expansion • Zero data migration • 100% private encrypted vault</p>
+            </div>
+            <div class="inline-flex p-1 rounded-2xl bg-white/[0.04] border border-white/10 text-xs font-bold backdrop-blur-xl">
+              <button id="bill-monthly-btn" onclick="KXApp.setBillingCycle('monthly')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white cursor-pointer">Monthly</button>
+              <button id="bill-yearly-btn" onclick="KXApp.setBillingCycle('yearly')" class="px-4 py-2 rounded-xl text-slate-400 hover:text-white cursor-pointer">Yearly <span class="text-emerald-300 ml-1">Save 16%</span></button>
+            </div>
           </div>
-          <div class="inline-flex p-1 rounded-xl bg-white/[0.04] border border-white/10 text-xs font-bold">
-            <button id="bill-monthly-btn" onclick="KXApp.setBillingCycle('monthly')" class="px-4 py-1.5 rounded-lg bg-indigo-600 text-white">Monthly</button>
-            <button id="bill-yearly-btn" onclick="KXApp.setBillingCycle('yearly')" class="px-4 py-1.5 rounded-lg text-slate-400 hover:text-white">Yearly (Save 16%)</button>
+
+          <div id="plans-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5"></div>
+        </div>
+
+        <!-- Bottom Full-Page Trust & Concierge Bento (Zero wasted space!) -->
+        <div class="space-y-4 mt-2">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+            <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.09] backdrop-blur-xl flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-400/25 text-indigo-300 flex items-center justify-center shrink-0">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-white">Zero Data Migration</div>
+                <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">Storage expands instantly in-place without re-uploading a single photo, video, or PDF.</p>
+              </div>
+            </div>
+            <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.09] backdrop-blur-xl flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-400/25 text-sky-300 flex items-center justify-center shrink-0">
+                <i data-lucide="shield-check" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-white">Private Zero-Trust Vault</div>
+                <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">Strictly whitelisted access only — zero ads, zero tracking, and zero third-party sharing.</p>
+              </div>
+            </div>
+            <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.09] backdrop-blur-xl flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-400/25 text-emerald-300 flex items-center justify-center shrink-0">
+                <i data-lucide="zap" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-white">Instant UPI Activation</div>
+                <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">1-tap WhatsApp &amp; UPI upgrade with flexible monthly or yearly billing — cancel anytime.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-fuchsia-600/10 via-indigo-600/15 to-sky-500/10 border border-indigo-400/25 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-400/30 text-sky-300 flex items-center justify-center shrink-0">
+                <i data-lucide="crown" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="text-xs sm:text-sm font-bold text-white">Need a Custom 1 TB+ Family or Personal Archive?</div>
+                <div class="text-[11px] text-slate-300/80">Dedicated private domain, custom branding &amp; priority setup by KX Edge.</div>
+              </div>
+            </div>
+            <button onclick="KXApp.requestUpgrade('max')" class="spring-btn upgrade-glass-btn px-4 py-2.5 rounded-xl text-xs font-bold text-white inline-flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="message-circle" class="w-3.5 h-3.5 text-sky-300"></i> Talk to Concierge
+            </button>
           </div>
         </div>
-        <div id="plans-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
       </section>
     </main>
 
@@ -1623,7 +1676,7 @@ window.KXApp = (function () {
                 ${p.features.map((ft) => `<li class="flex items-start gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i><span>${esc(ft)}</span></li>`).join("")}
               </ul>
             </div>
-            <button onclick="KXApp.requestUpgrade('${esc(p.id)}')" class="w-full py-2.5 rounded-xl font-bold text-xs transition ${price === 0 ? "bg-white/5 text-slate-400 border border-white/10 cursor-default" : "bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white shadow-lg shadow-indigo-600/25"}">
+            <button onclick="KXApp.requestUpgrade('${esc(p.id)}')" class="spring-btn w-full py-3 rounded-xl font-display font-bold text-xs transition cursor-pointer ${price === 0 ? "bg-white/[0.04] text-slate-400 border border-white/10 cursor-default" : isBest ? "neon-cta text-white" : "upgrade-glass-btn text-white"}">
               ${price === 0 ? "Current Active Plan" : "Upgrade to " + esc(p.name)}
             </button>
           </div>
