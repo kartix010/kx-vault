@@ -73,6 +73,46 @@
       background-size: 200% 100%;
       animation: kxShimmer 1.4s ease-in-out infinite;
     }
+    .mob-tab {
+      position: relative;
+      color: #64748B;
+      transition: color 0.2s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .mob-tab:active { transform: scale(0.90); }
+    .mob-tab .mob-dot {
+      position: absolute;
+      top: -1px;
+      left: 50%;
+      transform: translateX(-50%) scaleX(0);
+      width: 26px;
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #E879F9 0%, #818CF8 50%, #38BDF8 100%);
+      box-shadow: 0 2px 14px rgba(56, 189, 248, 0.95);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .mob-tab.mob-active {
+      color: #F8FAFC;
+    }
+    .mob-tab.mob-active .mob-dot {
+      transform: translateX(-50%) scaleX(1);
+    }
+    .mob-tab.mob-active .mob-icon-wrap {
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.28) 0%, rgba(56, 189, 248, 0.08) 65%, transparent 100%);
+      color: #7DD3FC;
+      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.65));
+    }
+    .upgrade-glass-btn {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.24) 0%, rgba(99, 102, 241, 0.30) 50%, rgba(56, 189, 248, 0.24) 100%);
+      border: 1px solid rgba(129, 140, 248, 0.45);
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transition: all 0.2s ease;
+    }
+    .upgrade-glass-btn:hover {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.38) 0%, rgba(99, 102, 241, 0.44) 50%, rgba(56, 189, 248, 0.38) 100%);
+      border-color: rgba(56, 189, 248, 0.65);
+      box-shadow: 0 8px 26px rgba(99, 102, 241, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.30);
+    }
     .spring-btn { transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease, border-color 0.16s ease; }
     .spring-btn:active { transform: scale(0.95); }
     .chrome-grad {
@@ -408,8 +448,8 @@
             </div>
           </div>
         </div>
-        <button data-nav="plans" onclick="KXApp.setView('plans')" class="spring-btn w-full py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
-          <i data-lucide="zap" class="w-3.5 h-3.5 text-indigo-600"></i> Upgrade Plans
+        <button data-nav="plans" onclick="KXApp.setView('plans')" class="spring-btn upgrade-glass-btn w-full py-2.5 rounded-xl text-white font-display font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+          <i data-lucide="zap" class="w-3.5 h-3.5 text-sky-300"></i> <span class="chrome-grad">Upgrade Plans</span>
         </button>
       </div>
     </aside>
@@ -426,7 +466,7 @@
           <div class="min-w-0">
             <div class="md:hidden font-display text-[17px] font-extrabold tracking-tight leading-tight truncate"><span class="chrome-grad">Private</span> <span class="vault-grad">Vault</span></div>
             <div class="flex items-center gap-2">
-              <h2 id="view-title" class="font-display text-xs md:text-2xl font-semibold md:font-extrabold text-slate-400 md:text-white truncate">All Private Files</h2>
+              <h2 id="view-title" class="font-display text-xs md:text-[26px] font-semibold md:font-extrabold chrome-grad tracking-tight truncate">All Private Files</h2>
               <span id="demo-mode-pill" class="hidden px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-[9.5px] font-extrabold">DEMO</span>
             </div>
           </div>
@@ -482,42 +522,42 @@
         </div>
       </div>
 
-      <!-- REDESIGNED UNIFIED FULL-WIDTH SEARCH + INLINE SORT PILL (ZERO CRAMPING!) -->
-      <div class="mb-4 flex items-center gap-2 p-1.5 rounded-2xl bg-white/[0.04] border border-white/10 backdrop-blur-xl focus-within:border-sky-400/60 transition">
-        <div class="relative flex-1 flex items-center">
-          <i data-lucide="search" class="w-4 h-4 text-slate-400 ml-3 shrink-0"></i>
+      <!-- SEPARATE SLEEK SEARCH BAR + DEDICATED NEON UPLOAD BUTTON -->
+      <div id="search-upload-bar" class="mb-4 flex items-center gap-2.5">
+        <div class="relative flex-1 flex items-center h-11 rounded-2xl bg-white/[0.04] border border-white/[0.11] focus-within:border-indigo-400/60 focus-within:bg-white/[0.06] focus-within:shadow-[0_0_24px_rgba(99,102,241,0.16)] backdrop-blur-xl transition">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 ml-3.5 shrink-0"></i>
           <input type="search" oninput="KXApp.setSearch(this.value)" placeholder="Search photos, videos, PDFs..."
             class="w-full px-3 py-2 bg-transparent text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none" />
         </div>
-        <label class="spring-btn neon-cta px-3.5 sm:px-4 py-2 rounded-xl text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 shrink-0">
-          <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
+        <label class="spring-btn neon-cta h-11 px-4 sm:px-5 rounded-2xl text-white text-xs sm:text-sm font-display font-bold cursor-pointer inline-flex items-center gap-1.5 shrink-0">
+          <i data-lucide="upload-cloud" class="w-4 h-4"></i>
           <span>Upload</span>
           <input type="file" multiple accept="image/*,video/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt" class="hidden" onchange="KXApp.handleFileSelect(this.files); this.value='';" />
         </label>
       </div>
 
-      <!-- Compact 4-Col Bento Stats (Single Crisp Row!) -->
+      <!-- Interactive 4-Col Bento Stats (Click any card to open!) -->
       <div id="bento-stats" class="grid grid-cols-4 gap-2 md:gap-3 mb-4">
-        <div class="glass-card border border-white/10 rounded-2xl p-2.5 md:p-3.5 text-center md:text-left md:flex md:items-center md:gap-3">
-          <div class="hidden md:flex w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-300 items-center justify-center"><i data-lucide="layers" class="w-4 h-4"></i></div>
-          <div><div id="stat-total" class="text-base md:text-lg font-extrabold text-white leading-none">0</div><div class="text-[10px] md:text-[11px] text-slate-400 mt-1">Files</div></div>
-        </div>
-        <div class="glass-card border border-white/10 rounded-2xl p-2.5 md:p-3.5 text-center md:text-left md:flex md:items-center md:gap-3">
-          <div class="hidden md:flex w-9 h-9 rounded-xl bg-sky-500/15 text-sky-300 items-center justify-center"><i data-lucide="image" class="w-4 h-4"></i></div>
-          <div><div id="stat-media" class="text-base md:text-lg font-extrabold text-white leading-none">0</div><div class="text-[10px] md:text-[11px] text-slate-400 mt-1">Media</div></div>
-        </div>
-        <div class="glass-card border border-white/10 rounded-2xl p-2.5 md:p-3.5 text-center md:text-left md:flex md:items-center md:gap-3">
-          <div class="hidden md:flex w-9 h-9 rounded-xl bg-violet-500/15 text-violet-300 items-center justify-center"><i data-lucide="file-text" class="w-4 h-4"></i></div>
-          <div><div id="stat-docs" class="text-base md:text-lg font-extrabold text-white leading-none">0</div><div class="text-[10px] md:text-[11px] text-slate-400 mt-1">PDFs</div></div>
-        </div>
-        <div class="glass-card border border-white/10 rounded-2xl p-2.5 md:p-3.5 text-center md:text-left md:flex md:items-center md:gap-3">
-          <div class="hidden md:flex w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-300 items-center justify-center"><i data-lucide="sparkles" class="w-4 h-4"></i></div>
-          <div><div id="stat-saved" class="text-sm md:text-lg font-extrabold text-emerald-300 leading-none truncate">0 MB</div><div class="text-[10px] md:text-[11px] text-slate-400 mt-1">Freed</div></div>
-        </div>
+        <button type="button" onclick="KXApp.setView('all')" class="spring-btn glass-card border border-white/10 hover:border-indigo-400/50 hover:bg-white/[0.06] rounded-2xl p-2.5 md:p-3.5 text-center md:text-left md:flex md:items-center md:gap-3 cursor-pointer">
+          <div class="hidden md:flex w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-300 items-center justify-center shrink-0"><i data-lucide="layers" class="w-4 h-4"></i></div>
+          <div class="min-w-0"><div id="stat-total" class="text-base md:text-lg font-extrabold text-white leading-none">0</div><div class="text-[10px] md:text-[11px] text-slate-400 mt-1">Files</div></div>
+        </button>
+        <button type="button" onclick="KXApp.setView('media')" class="spring-btn glass-card border border-white/10 hover:border-sky-400/50 hover:bg-white/[0.06] rounded-2xl p-2.5 md:p-3.5 text-center md:text-left md:flex md:items-center md:gap-3 cursor-pointer">
+          <div class="hidden md:flex w-9 h-9 rounded-xl bg-sky-500/15 text-sky-300 items-center justify-center shrink-0"><i data-lucide="image" class="w-4 h-4"></i></div>
+          <div class="min-w-0"><div id="stat-media" class="text-base md:text-lg font-extrabold text-white leading-none">0</div><div class="text-[10px] md:text-[11px] text-slate-400 mt-1">Media</div></div>
+        </button>
+        <button type="button" onclick="KXApp.setView('document')" class="spring-btn glass-card border border-white/10 hover:border-violet-400/50 hover:bg-white/[0.06] rounded-2xl p-2.5 md:p-3.5 text-center md:text-left md:flex md:items-center md:gap-3 cursor-pointer">
+          <div class="hidden md:flex w-9 h-9 rounded-xl bg-violet-500/15 text-violet-300 items-center justify-center shrink-0"><i data-lucide="file-text" class="w-4 h-4"></i></div>
+          <div class="min-w-0"><div id="stat-docs" class="text-base md:text-lg font-extrabold text-white leading-none">0</div><div class="text-[10px] md:text-[11px] text-slate-400 mt-1">PDFs</div></div>
+        </button>
+        <button type="button" onclick="KXApp.setView('plans')" class="spring-btn glass-card border border-white/10 hover:border-emerald-400/50 hover:bg-white/[0.06] rounded-2xl p-2.5 md:p-3.5 text-center md:text-left md:flex md:items-center md:gap-3 cursor-pointer">
+          <div class="hidden md:flex w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-300 items-center justify-center shrink-0"><i data-lucide="hard-drive" class="w-4 h-4"></i></div>
+          <div class="min-w-0"><div id="stat-saved" class="text-sm md:text-lg font-extrabold text-emerald-300 leading-none truncate">0 B</div><div class="text-[10px] md:text-[11px] text-slate-400 mt-1 truncate">Cloud Used</div></div>
+        </button>
       </div>
 
       <!-- Compact Smart HD Strip -->
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-4 px-3.5 py-2 rounded-2xl bg-white/[0.03] border border-white/10 text-[11px]">
+      <div id="smart-hd-strip" class="flex flex-wrap items-center justify-between gap-2 mb-4 px-3.5 py-2 rounded-2xl bg-white/[0.03] border border-white/10 text-[11px]">
         <label class="flex items-center gap-2 cursor-pointer text-slate-300 font-medium">
           <input type="checkbox" checked onchange="KXApp.toggleSmartHD(this.checked)" class="w-4 h-4 accent-indigo-500 rounded" />
           <span><strong class="text-white">Smart HD (90% WebP)</strong> • 3× space</span>
@@ -556,7 +596,7 @@
       <section id="plans-section" class="hidden">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div>
-            <h3 class="font-display text-2xl font-extrabold text-white">Upgrade Your Private Cloud</h3>
+            <h3 class="font-display text-2xl font-extrabold chrome-grad tracking-tight">Upgrade Your Private Cloud</h3>
             <p class="text-xs text-slate-400 mt-1">Instant expansion • Zero data migration • 100% private encrypted storage</p>
           </div>
           <div class="inline-flex p-1 rounded-xl bg-white/[0.04] border border-white/10 text-xs font-bold">
@@ -568,12 +608,33 @@
       </section>
     </main>
 
-    <!-- iPhone Pro Flush Frosted Bottom Navigation Bar -->
-    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-950/88 backdrop-blur-2xl border-t border-white/10 px-3 pt-2 safe-bottom flex items-center justify-around text-[10.5px] font-bold shadow-[0_-10px_30px_rgba(0,0,0,0.45)]">
-      <button data-nav="all" onclick="KXApp.setView('all')" class="spring-btn flex-1 max-w-[84px] py-1.5 rounded-xl border border-transparent flex flex-col items-center gap-0.5"><i data-lucide="layout-grid" class="w-4 h-4"></i><span>All</span></button>
-      <button data-nav="photo" onclick="KXApp.setView('photo')" class="spring-btn flex-1 max-w-[84px] py-1.5 rounded-xl border border-transparent flex flex-col items-center gap-0.5"><i data-lucide="image" class="w-4 h-4"></i><span>Photos</span></button>
-      <button data-nav="video" onclick="KXApp.setView('video')" class="spring-btn flex-1 max-w-[84px] py-1.5 rounded-xl border border-transparent flex flex-col items-center gap-0.5"><i data-lucide="film" class="w-4 h-4"></i><span>Videos</span></button>
-      <button data-nav="document" onclick="KXApp.setView('document')" class="spring-btn flex-1 max-w-[84px] py-1.5 rounded-xl border border-transparent flex flex-col items-center gap-0.5"><i data-lucide="file-text" class="w-4 h-4"></i><span>Docs</span></button>
+    <!-- iPhone 18 Pro 5-Tab Cyber-Luxury Flush Bottom Navigation -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#050814]/92 backdrop-blur-2xl border-t border-white/[0.09] px-1.5 pt-1 safe-bottom flex items-center justify-around text-[10px] font-semibold shadow-[0_-12px_36px_rgba(0,0,0,0.65)]">
+      <button data-mob-nav="all" onclick="KXApp.setView('all')" class="mob-tab flex-1 py-1.5 flex flex-col items-center gap-0.5">
+        <span class="mob-dot"></span>
+        <span class="mob-icon-wrap w-9 h-7 rounded-full flex items-center justify-center transition"><i data-lucide="layout-grid" class="w-[18px] h-[18px]"></i></span>
+        <span>All</span>
+      </button>
+      <button data-mob-nav="photo" onclick="KXApp.setView('photo')" class="mob-tab flex-1 py-1.5 flex flex-col items-center gap-0.5">
+        <span class="mob-dot"></span>
+        <span class="mob-icon-wrap w-9 h-7 rounded-full flex items-center justify-center transition"><i data-lucide="image" class="w-[18px] h-[18px]"></i></span>
+        <span>Photos</span>
+      </button>
+      <button data-mob-nav="video" onclick="KXApp.setView('video')" class="mob-tab flex-1 py-1.5 flex flex-col items-center gap-0.5">
+        <span class="mob-dot"></span>
+        <span class="mob-icon-wrap w-9 h-7 rounded-full flex items-center justify-center transition"><i data-lucide="film" class="w-[18px] h-[18px]"></i></span>
+        <span>Videos</span>
+      </button>
+      <button data-mob-nav="document" onclick="KXApp.setView('document')" class="mob-tab flex-1 py-1.5 flex flex-col items-center gap-0.5">
+        <span class="mob-dot"></span>
+        <span class="mob-icon-wrap w-9 h-7 rounded-full flex items-center justify-center transition"><i data-lucide="file-text" class="w-[18px] h-[18px]"></i></span>
+        <span>Docs</span>
+      </button>
+      <button data-mob-nav="albums" onclick="KXApp.setView('albums')" class="mob-tab flex-1 py-1.5 flex flex-col items-center gap-0.5">
+        <span class="mob-dot"></span>
+        <span class="mob-icon-wrap w-9 h-7 rounded-full flex items-center justify-center transition"><i data-lucide="folder-heart" class="w-[18px] h-[18px]"></i></span>
+        <span>Albums</span>
+      </button>
     </nav>
   </div>
 
@@ -1483,6 +1544,7 @@ window.KXApp = (function () {
       if (state.view === "trash") return !!f.is_trashed;
       if (f.is_trashed) return false;
       if (state.view === "favorites") return !!f.is_favorite;
+      if (state.view === "media") { if (f.file_type !== "photo" && f.file_type !== "video") return false; }
       if (state.view === "photo" || state.view === "video" || state.view === "document") {
         if (f.file_type !== state.view) return false;
       }
@@ -1529,7 +1591,7 @@ window.KXApp = (function () {
     if (sTotal) sTotal.textContent = String(active.length);
     if (sMedia) sMedia.textContent = String(active.filter((f) => f.file_type === "photo" || f.file_type === "video").length);
     if (sDocs) sDocs.textContent = String(active.filter((f) => f.file_type === "document").length);
-    if (sSaved) sSaved.textContent = formatBytes(usedBytes * 2.2);
+    if (sSaved) sSaved.textContent = formatBytes(usedBytes);
   }
 
   function renderPlans() {
@@ -1595,6 +1657,7 @@ window.KXApp = (function () {
 
     document.querySelectorAll("[data-nav]").forEach((btn) => {
       const active = btn.getAttribute("data-nav") === state.view;
+      if (btn.classList.contains("upgrade-glass-btn")) return;
       btn.classList.toggle("bg-indigo-500/20", active);
       btn.classList.toggle("text-white", active);
       btn.classList.toggle("border-indigo-500/40", active);
@@ -1602,23 +1665,36 @@ window.KXApp = (function () {
       btn.classList.toggle("border-transparent", !active);
     });
 
+    document.querySelectorAll("[data-mob-nav]").forEach((btn) => {
+      btn.classList.toggle("mob-active", btn.getAttribute("data-mob-nav") === state.view);
+    });
+
     const plansSec = document.getElementById("plans-section");
     const gallerySec = document.getElementById("gallery-section");
     const statsStrip = document.getElementById("bento-stats");
+    const searchBar = document.getElementById("search-upload-bar");
+    const hdStrip = document.getElementById("smart-hd-strip");
     if (state.view === "plans") {
       plansSec?.classList.remove("hidden");
       gallerySec?.classList.add("hidden");
       statsStrip?.classList.add("hidden");
+      searchBar?.classList.add("hidden");
+      hdStrip?.classList.add("hidden");
+      const head = document.getElementById("view-title");
+      if (head) head.textContent = "Upgrade Plans";
       renderPlans();
       return;
     }
     plansSec?.classList.add("hidden");
     gallerySec?.classList.remove("hidden");
     statsStrip?.classList.remove("hidden");
+    searchBar?.classList.remove("hidden");
+    hdStrip?.classList.remove("hidden");
     renderAlbumsBar();
 
     const titles = {
       all: "All Private Files",
+      media: "Photos & Videos",
       photo: "Photos Gallery",
       video: "HD Videos",
       document: "Private Documents",
