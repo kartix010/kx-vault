@@ -1,5 +1,5 @@
-const CACHE = "kx-vault-v1";
-const SHELL = ["./", "./index.html", "./manifest.json", "./js/config.js", "./js/auth.js", "./js/storage.js", "./js/editor.js", "./js/app.js"];
+const CACHE = "kx-vault-v3";
+const SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).catch(() => {}));
@@ -15,7 +15,7 @@ self.addEventListener("activate", (e) => {
 
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
-  const url = e.request.url;
-  if (url.includes("supabase.co") || url.includes("cloudinary.com")) return;
+  const u = e.request.url;
+  if (u.includes("supabase.co") || u.includes("cloudinary.com")) return;
   e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
 });
