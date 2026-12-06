@@ -102,6 +102,33 @@
       color: #7DD3FC;
       filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.65));
     }
+    .upload-satin-btn {
+      background: linear-gradient(135deg, #7C3AED 0%, #4F46E5 52%, #0284C7 100%);
+      border: 1px solid rgba(165, 180, 252, 0.35);
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease, box-shadow 0.16s ease;
+    }
+    .upload-satin-btn:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 6px 20px rgba(79, 70, 229, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+    .upload-satin-btn:active { transform: scale(0.95); }
+    #profile-drawer {
+      transform: translateX(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #profile-drawer.drawer-open {
+      transform: translateX(0);
+    }
+    #profile-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+    #profile-backdrop.drawer-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
     .upgrade-glass-btn {
       background: linear-gradient(135deg, rgba(168, 85, 247, 0.24) 0%, rgba(99, 102, 241, 0.30) 50%, rgba(56, 189, 248, 0.24) 100%);
       border: 1px solid rgba(129, 140, 248, 0.45);
@@ -484,43 +511,65 @@
         </div>
       </div>
 
-      <!-- GOOGLE / APPLE-STYLE ACCOUNT & SETTINGS POPOVER -->
-      <div id="profile-popover" class="hidden fixed right-4 top-16 md:right-7 md:top-20 z-50 w-72 sm:w-80 neon-card p-4 shadow-2xl">
-        <div class="flex items-center gap-3 pb-3.5 border-b border-white/10">
-          <div class="w-12 h-12 rounded-full p-[2px] bg-gradient-to-tr from-fuchsia-500 to-sky-400 shrink-0">
-            <div class="kx-avatar-slot w-full h-full rounded-full bg-slate-950 flex items-center justify-center overflow-hidden">
-              <span class="font-display font-extrabold text-sm text-white">KX</span>
+      <!-- FULL-HEIGHT PREMIUM RIGHT SLIDE-OVER PROFILE DRAWER -->
+      <div id="profile-backdrop" onclick="KXProfile.close()" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-md"></div>
+      <aside id="profile-drawer" class="fixed inset-y-0 right-0 z-50 w-[84vw] max-w-[336px] bg-[#070B19]/96 backdrop-blur-2xl border-l border-white/[0.11] shadow-[-20px_0_60px_rgba(0,0,0,0.8)] flex flex-col justify-between safe-top safe-bottom">
+        <div class="p-5 overflow-y-auto flex-1">
+          <!-- Top Header -->
+          <div class="flex items-center justify-between mb-5">
+            <span class="font-display text-xs font-bold uppercase tracking-widest text-slate-400">Account &amp; Vault</span>
+            <button onclick="KXProfile.close()" aria-label="Close menu" class="spring-btn w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 flex items-center justify-center text-slate-300 cursor-pointer">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- User Identity Card -->
+          <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.09] flex items-center gap-3.5 mb-5">
+            <div class="w-12 h-12 rounded-full p-[2px] bg-gradient-to-tr from-fuchsia-500 via-indigo-500 to-sky-400 shrink-0 shadow-lg shadow-indigo-600/20">
+              <div class="kx-avatar-slot w-full h-full rounded-full bg-slate-950 flex items-center justify-center overflow-hidden">
+                <span class="font-display font-extrabold text-sm text-white">KX</span>
+              </div>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div id="pop-user-name" class="font-display font-bold text-sm text-white truncate">Kartik</div>
+              <div id="pop-user-email" class="text-[11.5px] text-slate-400 truncate">kartix.edge@gmail.com</div>
+              <span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/25 text-emerald-300 text-[9.5px] font-bold">
+                <i data-lucide="shield-check" class="w-2.5 h-2.5"></i> Verified Owner
+              </span>
             </div>
           </div>
-          <div class="min-w-0">
-            <div id="pop-user-name" class="font-display font-bold text-sm text-white truncate">Kartik</div>
-            <div id="pop-user-email" class="text-xs text-slate-400 truncate">kartix.edge@gmail.com</div>
-            <span class="inline-block mt-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[9.5px] font-bold">Verified Owner</span>
+
+          <!-- Cloud Storage Card -->
+          <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.09] mb-5">
+            <div class="flex justify-between items-center text-[11px] font-semibold text-slate-300 mb-2">
+              <span class="inline-flex items-center gap-1.5"><i data-lucide="hard-drive" class="w-3.5 h-3.5 text-indigo-400"></i> Cloud Storage</span>
+              <span id="pop-storage-text" class="text-sky-300 font-bold">0 MB / 25 GB</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-slate-800/90 overflow-hidden mb-3">
+              <div id="pop-storage-bar" class="h-full bg-gradient-to-r from-fuchsia-500 via-indigo-500 to-sky-400 rounded-full transition-all" style="width: 4%"></div>
+            </div>
+            <button onclick="KXProfile.close(); KXApp.setView('plans')" class="spring-btn upgrade-glass-btn w-full py-2.5 rounded-xl text-white text-xs font-display font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+              <i data-lucide="zap" class="w-3.5 h-3.5 text-sky-300"></i> <span class="chrome-grad">Upgrade Cloud Storage</span>
+            </button>
+          </div>
+
+          <!-- Clean Navigation Links -->
+          <div class="space-y-1 text-xs font-semibold text-slate-200">
+            <button onclick="KXProfile.close(); KXApp.setView('albums')" class="spring-btn w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/[0.06] flex items-center gap-3 cursor-pointer"><span class="w-7 h-7 rounded-lg bg-sky-500/15 text-sky-400 flex items-center justify-center"><i data-lucide="folder-heart" class="w-4 h-4"></i></span><span>Private Albums</span></button>
+            <button onclick="KXProfile.close(); KXApp.setView('favorites')" class="spring-btn w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/[0.06] flex items-center gap-3 cursor-pointer"><span class="w-7 h-7 rounded-lg bg-rose-500/15 text-rose-400 flex items-center justify-center"><i data-lucide="heart" class="w-4 h-4"></i></span><span>Favorites</span></button>
+            <button onclick="KXProfile.close(); KXApp.setView('trash')" class="spring-btn w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/[0.06] flex items-center gap-3 cursor-pointer"><span class="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center"><i data-lucide="trash-2" class="w-4 h-4"></i></span><span>Recently Deleted</span></button>
+            <button onclick="KXProfile.close(); KXApp.promptChangePassword()" class="spring-btn w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/[0.06] flex items-center gap-3 cursor-pointer"><span class="w-7 h-7 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center"><i data-lucide="key-round" class="w-4 h-4"></i></span><span>Change Vault Password</span></button>
           </div>
         </div>
 
-        <div class="py-3 border-b border-white/10">
-          <div class="flex justify-between text-[11px] font-semibold text-slate-300 mb-1.5">
-            <span>Cloud Storage</span>
-            <span id="pop-storage-text" class="text-sky-300">0 MB / 25 GB</span>
-          </div>
-          <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden mb-2.5">
-            <div id="pop-storage-bar" class="h-full bg-gradient-to-r from-fuchsia-500 to-sky-400 rounded-full" style="width: 4%"></div>
-          </div>
-          <button onclick="KXProfile.close(); KXApp.setView('plans')" class="w-full py-2 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/35 border border-indigo-400/30 text-indigo-200 text-xs font-bold transition">⚡ Upgrade Cloud Storage</button>
+        <!-- Pinned Footer: Lock & Sign Out -->
+        <div class="p-4 border-t border-white/[0.08] bg-slate-950/60">
+          <button onclick="KXProfile.close(); KXApp.logout()" class="spring-btn w-full py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer">
+            <i data-lucide="lock" class="w-4 h-4"></i> Lock &amp; Sign Out
+          </button>
+          <p class="text-[10px] text-center text-slate-500 mt-2.5 font-medium">Zero-Trust RLS • 15m Idle Auto-Lock Active</p>
         </div>
-
-        <div class="py-2 space-y-1 text-xs font-semibold text-slate-200">
-          <button onclick="KXProfile.close(); KXApp.setView('albums')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/5 flex items-center gap-2.5"><i data-lucide="folder-heart" class="w-4 h-4 text-sky-400"></i> Private Albums</button>
-          <button onclick="KXProfile.close(); KXApp.setView('favorites')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/5 flex items-center gap-2.5"><i data-lucide="heart" class="w-4 h-4 text-rose-400"></i> Favorites</button>
-          <button onclick="KXProfile.close(); KXApp.setView('trash')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/5 flex items-center gap-2.5"><i data-lucide="trash-2" class="w-4 h-4 text-amber-400"></i> Recently Deleted (Trash)</button>
-          <button onclick="KXProfile.close(); KXApp.promptChangePassword()" class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/5 flex items-center gap-2.5"><i data-lucide="key-round" class="w-4 h-4 text-indigo-400"></i> Change Vault Password</button>
-        </div>
-
-        <div class="pt-2 border-t border-white/10">
-          <button onclick="KXProfile.close(); KXApp.logout()" class="w-full py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-bold flex items-center justify-center gap-2"><i data-lucide="log-out" class="w-4 h-4"></i> Lock &amp; Sign Out</button>
-        </div>
-      </div>
+      </aside>
 
       <!-- SEPARATE SLEEK SEARCH BAR + DEDICATED NEON UPLOAD BUTTON -->
       <div id="search-upload-bar" class="mb-4 flex items-center gap-2.5">
@@ -529,7 +578,7 @@
           <input type="search" oninput="KXApp.setSearch(this.value)" placeholder="Search photos, videos, PDFs..."
             class="w-full px-3 py-2 bg-transparent text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none" />
         </div>
-        <label class="spring-btn neon-cta h-11 px-4 sm:px-5 rounded-2xl text-white text-xs sm:text-sm font-display font-bold cursor-pointer inline-flex items-center gap-1.5 shrink-0">
+        <label class="upload-satin-btn h-11 px-4 sm:px-5 rounded-2xl text-white text-xs sm:text-sm font-display font-bold cursor-pointer inline-flex items-center gap-1.5 shrink-0">
           <i data-lucide="upload-cloud" class="w-4 h-4"></i>
           <span>Upload</span>
           <input type="file" multiple accept="image/*,video/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt" class="hidden" onchange="KXApp.handleFileSelect(this.files); this.value='';" />
@@ -552,7 +601,7 @@
         </button>
         <button type="button" onclick="KXApp.setView('plans')" class="spring-btn glass-card border border-white/10 hover:border-emerald-400/50 hover:bg-white/[0.06] rounded-2xl p-2.5 md:p-3.5 text-center md:text-left md:flex md:items-center md:gap-3 cursor-pointer">
           <div class="hidden md:flex w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-300 items-center justify-center shrink-0"><i data-lucide="hard-drive" class="w-4 h-4"></i></div>
-          <div class="min-w-0"><div id="stat-saved" class="text-sm md:text-lg font-extrabold text-emerald-300 leading-none truncate">0 B</div><div class="text-[10px] md:text-[11px] text-slate-400 mt-1 truncate">Cloud Used</div></div>
+          <div class="min-w-0"><div id="stat-saved" class="text-[12.5px] sm:text-sm md:text-lg font-extrabold text-emerald-300 leading-none">0 B</div><div class="text-[10px] md:text-[11px] text-slate-400 mt-1">Used</div></div>
         </button>
       </div>
 
@@ -661,44 +710,85 @@
       </section>
     </main>
 
-    <!-- iPhone 18 Pro 5-Tab Cyber-Luxury Flush Bottom Navigation -->
-    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#050814]/92 backdrop-blur-2xl border-t border-white/[0.09] px-1.5 pt-1 safe-bottom flex items-center justify-around text-[10px] font-semibold shadow-[0_-12px_36px_rgba(0,0,0,0.65)]">
-      <button data-mob-nav="all" onclick="KXApp.setView('all')" class="mob-tab flex-1 py-1.5 flex flex-col items-center gap-0.5">
+    <!-- iPhone 18 Pro Slim 5-Tab Cyber-Luxury Bottom Navigation -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#050814]/94 backdrop-blur-2xl border-t border-white/[0.08] px-1 pt-0.5 safe-bottom flex items-center justify-around text-[9.5px] font-semibold shadow-[0_-10px_30px_rgba(0,0,0,0.6)]">
+      <button data-mob-nav="all" onclick="KXApp.setView('all')" class="mob-tab flex-1 py-1 flex flex-col items-center gap-0.5">
         <span class="mob-dot"></span>
-        <span class="mob-icon-wrap w-9 h-7 rounded-full flex items-center justify-center transition"><i data-lucide="layout-grid" class="w-[18px] h-[18px]"></i></span>
+        <span class="mob-icon-wrap w-7 h-6 rounded-full flex items-center justify-center transition"><i data-lucide="layout-grid" class="w-[16px] h-[16px]"></i></span>
         <span>All</span>
       </button>
-      <button data-mob-nav="photo" onclick="KXApp.setView('photo')" class="mob-tab flex-1 py-1.5 flex flex-col items-center gap-0.5">
+      <button data-mob-nav="photo" onclick="KXApp.setView('photo')" class="mob-tab flex-1 py-1 flex flex-col items-center gap-0.5">
         <span class="mob-dot"></span>
-        <span class="mob-icon-wrap w-9 h-7 rounded-full flex items-center justify-center transition"><i data-lucide="image" class="w-[18px] h-[18px]"></i></span>
+        <span class="mob-icon-wrap w-7 h-6 rounded-full flex items-center justify-center transition"><i data-lucide="image" class="w-[16px] h-[16px]"></i></span>
         <span>Photos</span>
       </button>
-      <button data-mob-nav="video" onclick="KXApp.setView('video')" class="mob-tab flex-1 py-1.5 flex flex-col items-center gap-0.5">
+      <button data-mob-nav="video" onclick="KXApp.setView('video')" class="mob-tab flex-1 py-1 flex flex-col items-center gap-0.5">
         <span class="mob-dot"></span>
-        <span class="mob-icon-wrap w-9 h-7 rounded-full flex items-center justify-center transition"><i data-lucide="film" class="w-[18px] h-[18px]"></i></span>
+        <span class="mob-icon-wrap w-7 h-6 rounded-full flex items-center justify-center transition"><i data-lucide="film" class="w-[16px] h-[16px]"></i></span>
         <span>Videos</span>
       </button>
-      <button data-mob-nav="document" onclick="KXApp.setView('document')" class="mob-tab flex-1 py-1.5 flex flex-col items-center gap-0.5">
+      <button data-mob-nav="document" onclick="KXApp.setView('document')" class="mob-tab flex-1 py-1 flex flex-col items-center gap-0.5">
         <span class="mob-dot"></span>
-        <span class="mob-icon-wrap w-9 h-7 rounded-full flex items-center justify-center transition"><i data-lucide="file-text" class="w-[18px] h-[18px]"></i></span>
+        <span class="mob-icon-wrap w-7 h-6 rounded-full flex items-center justify-center transition"><i data-lucide="file-text" class="w-[16px] h-[16px]"></i></span>
         <span>Docs</span>
       </button>
-      <button data-mob-nav="albums" onclick="KXApp.setView('albums')" class="mob-tab flex-1 py-1.5 flex flex-col items-center gap-0.5">
+      <button data-mob-nav="albums" onclick="KXApp.setView('albums')" class="mob-tab flex-1 py-1 flex flex-col items-center gap-0.5">
         <span class="mob-dot"></span>
-        <span class="mob-icon-wrap w-9 h-7 rounded-full flex items-center justify-center transition"><i data-lucide="folder-heart" class="w-[18px] h-[18px]"></i></span>
+        <span class="mob-icon-wrap w-7 h-6 rounded-full flex items-center justify-center transition"><i data-lucide="folder-heart" class="w-[16px] h-[16px]"></i></span>
         <span>Albums</span>
       </button>
     </nav>
   </div>
 
-  <!-- AMBIENT LIQUID-GLASS LIGHTBOX -->
-  <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-2xl flex flex-col safe-top safe-bottom overflow-hidden">
+  <!-- AMBIENT LIQUID-GLASS LIGHTBOX WITH APPLE PHOTOS BOTTOM ACTION BAR -->
+  <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-slate-950/96 backdrop-blur-2xl flex flex-col safe-top safe-bottom overflow-hidden">
     <img id="lb-ambient" alt="" class="hidden absolute inset-0 w-full h-full object-cover opacity-35 blur-[64px] scale-125 pointer-events-none select-none transition-opacity duration-500" />
-    <div class="relative z-10 flex items-center justify-between px-5 py-4 border-b border-white/10 bg-slate-950/55 backdrop-blur-xl">
-      <h3 id="lightbox-title" class="text-sm font-bold text-white truncate max-w-md"></h3>
-      <button onclick="KXApp.closeLightbox()" class="spring-btn px-4 py-1.5 rounded-full bg-white/12 hover:bg-white/20 border border-white/15 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"><i data-lucide="x" class="w-3.5 h-3.5"></i> Close</button>
+    <div class="relative z-10 flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-white/10 bg-slate-950/60 backdrop-blur-xl">
+      <div class="min-w-0">
+        <h3 id="lightbox-title" class="text-xs sm:text-sm font-bold text-white truncate max-w-[68vw]"></h3>
+        <p id="lightbox-meta" class="text-[10.5px] text-slate-400 truncate"></p>
+      </div>
+      <button onclick="KXApp.closeLightbox()" class="spring-btn px-3.5 py-1.5 rounded-full bg-white/12 hover:bg-white/20 border border-white/15 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"><i data-lucide="x" class="w-3.5 h-3.5"></i> Close</button>
     </div>
-    <div id="lightbox-stage" class="relative z-10 flex-1 flex items-center justify-center p-4 overflow-auto"></div>
+    <div id="lightbox-stage" class="relative z-10 flex-1 flex items-center justify-center p-3 sm:p-5 overflow-auto"></div>
+    <div id="lightbox-actions" class="relative z-10 border-t border-white/10 bg-slate-950/75 backdrop-blur-2xl px-3 py-2.5 flex items-center justify-around max-w-xl w-full mx-auto sm:mb-3 sm:rounded-2xl sm:border sm:border-white/12"></div>
+  </div>
+
+  <!-- iOS-STYLE FROSTED CONFIRMATION MODAL (ZERO ACCIDENTAL DELETE!) -->
+  <div id="kx-confirm-modal" class="hidden fixed inset-0 z-[70] bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-xs rounded-3xl bg-[#0B1024]/95 border border-white/15 p-5 shadow-2xl text-center">
+      <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+      </div>
+      <h4 id="kx-confirm-title" class="font-display text-base font-bold text-white mb-1">Permanently Delete?</h4>
+      <p id="kx-confirm-desc" class="text-xs text-slate-400 leading-relaxed mb-5">This file will be erased forever and cannot be recovered.</p>
+      <div class="flex items-center gap-2.5">
+        <button onclick="KXApp.resolveConfirm(false)" class="spring-btn flex-1 py-2.5 rounded-xl bg-white/[0.07] hover:bg-white/[0.12] border border-white/10 text-slate-200 text-xs font-bold cursor-pointer">Cancel</button>
+        <button onclick="KXApp.resolveConfirm(true)" class="spring-btn flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer">Delete Forever</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1-TAP MOVE TO ALBUM FROSTED SHEET -->
+  <div id="album-picker-modal" class="hidden fixed inset-0 z-[65] bg-slate-950/75 backdrop-blur-md flex items-end sm:items-center justify-center p-3 sm:p-4" onclick="if(event.target===this) KXApp.closeAlbumPicker()">
+    <div class="w-full max-w-sm rounded-3xl bg-[#0A0F22]/96 border border-white/15 p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3.5">
+        <h4 class="font-display text-sm font-bold text-white inline-flex items-center gap-2"><i data-lucide="folder-heart" class="w-4 h-4 text-sky-400"></i> Move to Private Album</h4>
+        <button onclick="KXApp.closeAlbumPicker()" class="w-7 h-7 rounded-full bg-white/10 text-slate-300 flex items-center justify-center cursor-pointer"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+      </div>
+      <div id="album-picker-list" class="space-y-1.5 max-h-60 overflow-y-auto mb-3"></div>
+      <button onclick="KXApp.createAlbumFromPicker()" class="spring-btn upgrade-glass-btn w-full py-2.5 rounded-xl text-xs font-bold text-white flex items-center justify-center gap-1.5 cursor-pointer">
+        <i data-lucide="folder-plus" class="w-4 h-4 text-sky-300"></i> Create New Album
+      </button>
+    </div>
+  </div>
+
+  <!-- BACKGROUND PRIVACY BLUR SHIELD (APP-SWITCHER PROTECTION) -->
+  <div id="privacy-blur-shield" class="hidden fixed inset-0 z-[90] bg-slate-950/85 backdrop-blur-3xl flex flex-col items-center justify-center gap-3 select-none">
+    <div class="w-14 h-14 rounded-2xl bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-sky-300 shadow-[0_0_30px_rgba(99,102,241,0.35)]">
+      <i data-lucide="shield-check" class="w-7 h-7"></i>
+    </div>
+    <p class="font-display text-sm font-bold text-white">KX Private Vault Protected</p>
   </div>
 
   <!-- PHOTO EDITOR STUDIO -->
@@ -1876,6 +1966,9 @@ window.KXApp = (function () {
     if (!modal || !stage) return;
 
     title.textContent = item.title;
+    const metaEl = document.getElementById("lightbox-meta");
+    if (metaEl) metaEl.textContent = `${formatBytes(item.size_bytes)} • ${new Date(item.created_at).toLocaleDateString()}`;
+    renderLightboxActions(item);
     stage.innerHTML = `<div class="text-slate-400 text-sm">Decrypting secure media...</div>`;
     modal.classList.remove("hidden");
 
@@ -1902,6 +1995,131 @@ window.KXApp = (function () {
     } catch (err) {
       stage.innerHTML = `<p class="text-rose-400 text-sm">${esc(err.message)}</p>`;
     }
+  }
+
+  let _confirmCb = null;
+  let _albumPickItemId = null;
+
+  function renderLightboxActions(item) {
+    const bar = document.getElementById("lightbox-actions");
+    if (!bar || !item) return;
+    const id = esc(item.id);
+    const favClass = item.is_favorite ? "text-rose-400" : "text-slate-200";
+    const favFill = item.is_favorite ? "fill-rose-400" : "";
+    bar.innerHTML = `
+      <button onclick="KXApp.toggleFav('${id}')" class="spring-btn flex flex-col items-center gap-1 px-2.5 py-1 rounded-xl hover:bg-white/10 ${favClass} cursor-pointer">
+        <i data-lucide="heart" class="w-4 h-4 ${favFill}"></i><span class="text-[10px] font-semibold">Favorite</span>
+      </button>
+      ${item.file_type === "photo" ? `
+      <button onclick="KXApp.closeLightbox(); KXApp.openEditor('${id}')" class="spring-btn flex flex-col items-center gap-1 px-2.5 py-1 rounded-xl hover:bg-white/10 text-indigo-300 cursor-pointer">
+        <i data-lucide="sliders-horizontal" class="w-4 h-4"></i><span class="text-[10px] font-semibold">Edit</span>
+      </button>` : ""}
+      <button onclick="KXApp.openAlbumPicker('${id}')" class="spring-btn flex flex-col items-center gap-1 px-2.5 py-1 rounded-xl hover:bg-white/10 text-sky-300 cursor-pointer">
+        <i data-lucide="folder-plus" class="w-4 h-4"></i><span class="text-[10px] font-semibold">Album</span>
+      </button>
+      <button onclick="KXApp.downloadItem('${id}')" class="spring-btn flex flex-col items-center gap-1 px-2.5 py-1 rounded-xl hover:bg-white/10 text-emerald-300 cursor-pointer">
+        <i data-lucide="download" class="w-4 h-4"></i><span class="text-[10px] font-semibold">Download</span>
+      </button>
+      <button onclick="KXApp.shareItem('${id}')" class="spring-btn flex flex-col items-center gap-1 px-2.5 py-1 rounded-xl hover:bg-white/10 text-slate-200 cursor-pointer">
+        <i data-lucide="share-2" class="w-4 h-4"></i><span class="text-[10px] font-semibold">Share</span>
+      </button>
+      <button onclick="KXApp.deleteFromLightbox('${id}')" class="spring-btn flex flex-col items-center gap-1 px-2.5 py-1 rounded-xl hover:bg-rose-500/20 text-rose-300 cursor-pointer">
+        <i data-lucide="trash-2" class="w-4 h-4"></i><span class="text-[10px] font-semibold">Delete</span>
+      </button>
+    `;
+    refreshIcons();
+  }
+
+  async function downloadItem(id) {
+    const item = state.files.find((f) => f.id === id);
+    if (!item) return;
+    try {
+      const url = await window.KXStorage.getFreshFileUrl(item);
+      if (!url) { toast("No downloadable file URL found.", "error"); return; }
+      toast("Starting secure download...", "info");
+      try {
+        const res = await fetch(url);
+        const blob = await res.blob();
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = item.title || "kx-vault-file";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      } catch {
+        window.open(url, "_blank", "noopener");
+      }
+    } catch (err) {
+      toast("Download failed: " + err.message, "error");
+    }
+  }
+
+  function deleteFromLightbox(id) {
+    const item = state.files.find((f) => f.id === id);
+    if (!item) return;
+    if (item.is_trashed) {
+      permanentDelete(id);
+    } else {
+      closeLightbox();
+      moveToTrash(id);
+    }
+  }
+
+  function openConfirm(title, desc, cb) {
+    _confirmCb = cb;
+    const t = document.getElementById("kx-confirm-title");
+    const d = document.getElementById("kx-confirm-desc");
+    if (t) t.textContent = title;
+    if (d) d.textContent = desc;
+    document.getElementById("kx-confirm-modal")?.classList.remove("hidden");
+    refreshIcons();
+  }
+
+  function resolveConfirm(ok) {
+    document.getElementById("kx-confirm-modal")?.classList.add("hidden");
+    const cb = _confirmCb;
+    _confirmCb = null;
+    if (ok && cb) cb();
+  }
+
+  function openAlbumPicker(id) {
+    _albumPickItemId = id;
+    const item = state.files.find((f) => f.id === id);
+    const list = document.getElementById("album-picker-list");
+    if (!list || !item) return;
+    const rows = [
+      `<button onclick="KXApp.assignToAlbum(null)" class="spring-btn w-full text-left px-3.5 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between cursor-pointer ${!item.album_id ? "bg-indigo-500/20 border-indigo-400/40 text-white" : "bg-white/[0.03] border-white/10 text-slate-300 hover:bg-white/[0.07]"}"><span>No Album (General Vault)</span>${!item.album_id ? '<i data-lucide="check" class="w-3.5 h-3.5 text-sky-300"></i>' : ""}</button>`,
+      ...state.albums.map((a) => `<button onclick="KXApp.assignToAlbum('${esc(a.id)}')" class="spring-btn w-full text-left px-3.5 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between cursor-pointer ${item.album_id === a.id ? "bg-indigo-500/20 border-indigo-400/40 text-white" : "bg-white/[0.03] border-white/10 text-slate-300 hover:bg-white/[0.07]"}"><span>${esc(a.name)}</span>${item.album_id === a.id ? '<i data-lucide="check" class="w-3.5 h-3.5 text-sky-300"></i>' : ""}</button>`)
+    ];
+    list.innerHTML = rows.join("");
+    document.getElementById("album-picker-modal")?.classList.remove("hidden");
+    refreshIcons();
+  }
+
+  function closeAlbumPicker() {
+    document.getElementById("album-picker-modal")?.classList.add("hidden");
+    _albumPickItemId = null;
+  }
+
+  async function assignToAlbum(albumId) {
+    const id = _albumPickItemId;
+    const item = state.files.find((f) => f.id === id);
+    closeAlbumPicker();
+    if (!item) return;
+    item.album_id = albumId;
+    render();
+    const albName = albumId ? (state.albums.find((a) => a.id === albumId)?.name || "Album") : "General Vault";
+    toast(`Moved to "${albName}" ✓`, "success");
+    if (!window.KXAuth.isDemo()) {
+      await window.KXAuth.getClient().from("vault_files").update({ album_id: albumId }).eq("id", id);
+    }
+  }
+
+  async function createAlbumFromPicker() {
+    const itemId = _albumPickItemId;
+    await createAlbum();
+    if (itemId) openAlbumPicker(itemId);
   }
 
   function closeLightbox() {
@@ -1957,6 +2175,7 @@ window.KXApp = (function () {
     if (!item) return;
     item.is_favorite = !item.is_favorite;
     render();
+    if (state.lightboxItem && state.lightboxItem.id === id) renderLightboxActions(item);
     if (!window.KXAuth.isDemo()) {
       await window.KXAuth.getClient().from("vault_files").update({ is_favorite: item.is_favorite }).eq("id", id);
     }
@@ -1986,12 +2205,20 @@ window.KXApp = (function () {
   }
 
   async function permanentDelete(id) {
-    state.files = state.files.filter((f) => f.id !== id);
-    render();
-    toast("Deleted permanently.", "info");
-    if (!window.KXAuth.isDemo()) {
-      await window.KXAuth.getClient().from("vault_files").delete().eq("id", id);
-    }
+    const item = state.files.find((f) => f.id === id);
+    openConfirm(
+      "Permanently Delete File?",
+      `"${item ? item.title : "This file"}" will be permanently erased and cannot be recovered.`,
+      async () => {
+        if (state.lightboxItem && state.lightboxItem.id === id) closeLightbox();
+        state.files = state.files.filter((f) => f.id !== id);
+        render();
+        toast("Deleted permanently.", "info");
+        if (!window.KXAuth.isDemo()) {
+          await window.KXAuth.getClient().from("vault_files").delete().eq("id", id);
+        }
+      }
+    );
   }
 
   async function createAlbum() {
@@ -2127,7 +2354,7 @@ window.KXApp = (function () {
   return {
     boot, setView, selectAlbum, setSearch, setSort, setBillingCycle, toggleSmartHD,
     handleFileSelect, openLightbox, closeLightbox, openEditor, saveEditedPhoto,
-    shareItem, toggleFav, moveToTrash, restoreItem, permanentDelete, createAlbum,
+    shareItem, downloadItem, deleteFromLightbox, resolveConfirm, openAlbumPicker, closeAlbumPicker, assignToAlbum, createAlbumFromPicker, toggleFav, moveToTrash, restoreItem, permanentDelete, createAlbum,
     requestUpgrade, togglePwVisibility, loginGoogle, startDemo, logout, promptChangePassword
   };
 })();
@@ -2159,33 +2386,61 @@ document.addEventListener("DOMContentLoaded", () => window.KXApp.boot());
 
   window.KXProfile = {
     toggle() {
-      const menu = document.getElementById("profile-popover");
-      if (!menu) return;
-      menu.classList.toggle("hidden");
+      const drawer = document.getElementById("profile-drawer");
+      const backdrop = document.getElementById("profile-backdrop");
+      if (!drawer || !backdrop) return;
+      const isOpen = drawer.classList.contains("drawer-open");
+      if (isOpen) {
+        this.close();
+        return;
+      }
       const meterSrc = document.getElementById("storage-meter-text")?.textContent || "0 MB / 25 GB";
       const barW = document.getElementById("storage-meter-bar")?.style.width || "4%";
       const pm = document.getElementById("pop-storage-text");
       const pb = document.getElementById("pop-storage-bar");
       if (pm) pm.textContent = meterSrc;
       if (pb) pb.style.width = barW;
+      drawer.classList.add("drawer-open");
+      backdrop.classList.add("drawer-open");
       if (window.lucide) window.lucide.createIcons();
     },
     close() {
-      document.getElementById("profile-popover")?.classList.add("hidden");
+      document.getElementById("profile-drawer")?.classList.remove("drawer-open");
+      document.getElementById("profile-backdrop")?.classList.remove("drawer-open");
     },
     sync() {
       hydrateAvatar(window.KXAuth.getUser());
     }
   };
 
-  // Close popover when clicking outside
-  document.addEventListener("click", (e) => {
-    const pop = document.getElementById("profile-popover");
-    const trig = e.target.closest("[data-profile-trigger]");
-    if (pop && !pop.classList.contains("hidden") && !pop.contains(e.target) && !trig) {
-      pop.classList.add("hidden");
+  // Privacy Blur Shield when app goes to background (protects app-switcher preview)
+  document.addEventListener("visibilitychange", () => {
+    const shield = document.getElementById("privacy-blur-shield");
+    const shell = document.getElementById("app-shell");
+    if (!shield || !shell || shell.classList.contains("hidden")) return;
+    if (document.hidden) {
+      shield.classList.remove("hidden");
+    } else {
+      setTimeout(() => shield.classList.add("hidden"), 180);
     }
   });
+
+  // 15-Minute Idle Auto-Lock for Guaranteed Real-Vault Security
+  let _idleTimer = null;
+  function resetIdleLock() {
+    clearTimeout(_idleTimer);
+    _idleTimer = setTimeout(() => {
+      const shell = document.getElementById("app-shell");
+      if (shell && !shell.classList.contains("hidden") && window.KXAuth && !window.KXAuth.isDemo()) {
+        window.KXProfile.close();
+        window.KXApp.logout();
+      }
+    }, 15 * 60 * 1000);
+  }
+  ["pointerdown", "keydown", "touchstart"].forEach((evt) => {
+    document.addEventListener(evt, resetIdleLock, { passive: true });
+  });
+  resetIdleLock();
 
   // Patch showAppShell & loadData hooks cleanly via MutationObserver on #app-shell
   const obs = new MutationObserver(() => {
