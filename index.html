@@ -242,7 +242,7 @@
 <body class="min-h-[100dvh] antialiased selection:bg-indigo-500/30">
 
   <!-- TOASTS -->
-  <div id="toast-host" class="fixed bottom-24 md:bottom-6 right-4 z-[9999] flex flex-col gap-2 max-w-sm"></div>
+  <div id="toast-host" class="fixed top-3 left-1/2 -translate-x-1/2 z-[85] flex flex-col items-center gap-1.5 max-w-[90vw] pointer-events-none safe-top"></div>
 
   <!-- ===================================================================== -->
   <!-- 1. LOCKED AUTH GATE (ZERO DEAD TOP SPACE • OVERLAPPING SHIELD CARD!)  -->
@@ -671,22 +671,17 @@
         </div>
       </div>
 
-      <!-- Cinematic iOS Floating Frosted Upload Sheet -->
-      <div id="upload-progress-wrap" class="hidden fixed bottom-24 md:bottom-6 left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-md z-50 p-4 rounded-3xl bg-slate-950/88 border border-indigo-400/35 backdrop-blur-2xl shadow-[0_24px_64px_rgba(0,0,0,0.82),0_0_28px_rgba(99,102,241,0.22),inset_0_1px_0_rgba(255,255,255,0.16)]">
-        <div class="flex items-center justify-between gap-3 mb-2.5">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-fuchsia-500/25 to-sky-500/25 border border-indigo-400/30 flex items-center justify-center text-sky-300 shrink-0">
-              <i data-lucide="cloud-upload" class="w-4 h-4 animate-pulse"></i>
-            </div>
-            <div class="min-w-0">
-              <div id="upload-progress-label" class="text-xs font-bold text-white truncate">Encrypting &amp; Uploading...</div>
-              <div class="text-[10px] text-emerald-400/90 font-medium">Smart HD Cloud • Zero visible quality loss</div>
-            </div>
+      <!-- Sleek Compact Floating Upload Pill -->
+      <div id="upload-progress-wrap" class="hidden fixed bottom-16 md:bottom-6 left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-xs sm:max-w-sm z-50 px-3.5 py-2.5 rounded-2xl bg-[#080D1F]/92 border border-indigo-400/30 backdrop-blur-2xl shadow-[0_14px_40px_rgba(0,0,0,0.75)]">
+        <div class="flex items-center justify-between gap-2.5 mb-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <i data-lucide="cloud-upload" class="w-4 h-4 text-sky-400 animate-pulse shrink-0"></i>
+            <div id="upload-progress-label" class="text-[11.5px] font-semibold text-white truncate">Uploading...</div>
           </div>
-          <span id="upload-progress-pct" class="px-2 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-[11px] font-extrabold text-sky-300 shrink-0">12%</span>
+          <span id="upload-progress-pct" class="text-[11px] font-extrabold text-sky-300 shrink-0">12%</span>
         </div>
-        <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
-          <div id="upload-progress-bar" class="h-full bg-gradient-to-r from-fuchsia-500 via-indigo-500 to-sky-400 rounded-full transition-all duration-200 shadow-[0_0_14px_rgba(56,189,248,0.65)]" style="width: 12%"></div>
+        <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+          <div id="upload-progress-bar" class="h-full bg-gradient-to-r from-fuchsia-500 via-indigo-500 to-sky-400 rounded-full transition-all duration-200" style="width: 12%"></div>
         </div>
       </div>
 
@@ -829,30 +824,30 @@
     <div id="lightbox-actions" class="relative z-20 bg-black/65 backdrop-blur-2xl border-t border-white/[0.08] px-2 py-2 flex items-center justify-around max-w-xl w-full mx-auto sm:mb-3 sm:rounded-2xl sm:border sm:border-white/12"></div>
   </div>
 
-  <!-- iOS-STYLE FROSTED CONFIRMATION MODAL (ZERO ACCIDENTAL DELETE!) -->
-  <div id="kx-confirm-modal" class="hidden fixed inset-0 z-[70] bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="w-full max-w-xs rounded-3xl bg-[#0B1024]/95 border border-white/15 p-5 shadow-2xl text-center">
-      <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center">
+  <!-- FRAMELESS OPEN APPLE-GLASS CONFIRMATION OVERLAY (ZERO CLUNKY BOX!) -->
+  <div id="kx-confirm-modal" class="hidden fixed inset-0 z-[70] bg-[#030612]/82 backdrop-blur-2xl flex items-center justify-center p-6">
+    <div class="w-full max-w-xs text-center">
+      <div class="w-14 h-14 mx-auto mb-4 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center shadow-[0_0_32px_rgba(244,63,94,0.28)]">
         <i data-lucide="alert-triangle" class="w-6 h-6"></i>
       </div>
-      <h4 id="kx-confirm-title" class="font-display text-base font-bold text-white mb-1">Permanently Delete?</h4>
-      <p id="kx-confirm-desc" class="text-xs text-slate-400 leading-relaxed mb-5">This file will be erased forever and cannot be recovered.</p>
-      <div class="flex items-center gap-2.5">
-        <button id="kx-confirm-cancel-btn" onclick="KXApp.resolveConfirm(false)" class="spring-btn flex-1 py-2.5 rounded-xl bg-white/[0.07] hover:bg-white/[0.12] border border-white/10 text-slate-200 text-xs font-bold cursor-pointer">Cancel</button>
-        <button id="kx-confirm-ok-btn" onclick="KXApp.resolveConfirm(true)" class="spring-btn flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer">Delete Forever</button>
+      <h4 id="kx-confirm-title" class="font-display text-xl font-extrabold chrome-grad tracking-tight mb-2">Permanently Delete?</h4>
+      <p id="kx-confirm-desc" class="text-xs sm:text-sm text-slate-300/85 leading-relaxed mb-7">This file will be erased forever and cannot be recovered.</p>
+      <div class="flex items-center gap-3">
+        <button id="kx-confirm-cancel-btn" onclick="KXApp.resolveConfirm(false)" class="spring-btn flex-1 py-3 rounded-full bg-white/[0.09] hover:bg-white/[0.16] border border-white/15 backdrop-blur-xl text-white text-xs font-bold cursor-pointer">Cancel</button>
+        <button id="kx-confirm-ok-btn" onclick="KXApp.resolveConfirm(true)" class="spring-btn flex-1 py-3 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-[0_8px_24px_rgba(225,29,72,0.45)] cursor-pointer">Delete Forever</button>
       </div>
     </div>
   </div>
 
-  <!-- 1-TAP MOVE TO ALBUM FROSTED SHEET -->
-  <div id="album-picker-modal" class="hidden fixed inset-0 z-[65] bg-slate-950/75 backdrop-blur-md flex items-end sm:items-center justify-center p-3 sm:p-4" onclick="if(event.target===this) KXApp.closeAlbumPicker()">
-    <div class="w-full max-w-sm rounded-3xl bg-[#0A0F22]/96 border border-white/15 p-5 shadow-2xl">
-      <div class="flex items-center justify-between mb-3.5">
-        <h4 class="font-display text-sm font-bold text-white inline-flex items-center gap-2"><i data-lucide="folder-heart" class="w-4 h-4 text-sky-400"></i> Move to Private Album</h4>
-        <button onclick="KXApp.closeAlbumPicker()" class="w-7 h-7 rounded-full bg-white/10 text-slate-300 flex items-center justify-center cursor-pointer"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+  <!-- FRAMELESS OPEN APPLE-GLASS ALBUM PICKER OVERLAY -->
+  <div id="album-picker-modal" class="hidden fixed inset-0 z-[65] bg-[#030612]/84 backdrop-blur-2xl flex items-center justify-center p-6" onclick="if(event.target===this) KXApp.closeAlbumPicker()">
+    <div class="w-full max-w-xs">
+      <div class="flex items-center justify-between mb-4">
+        <h4 class="font-display text-base font-extrabold chrome-grad inline-flex items-center gap-2"><i data-lucide="folder-heart" class="w-4 h-4 text-sky-400"></i> Move to Album</h4>
+        <button onclick="KXApp.closeAlbumPicker()" class="spring-btn w-8 h-8 rounded-full bg-white/10 text-slate-200 flex items-center justify-center cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
-      <div id="album-picker-list" class="space-y-1.5 max-h-60 overflow-y-auto mb-3"></div>
-      <button onclick="KXApp.createAlbumFromPicker()" class="spring-btn upgrade-glass-btn w-full py-2.5 rounded-xl text-xs font-bold text-white flex items-center justify-center gap-1.5 cursor-pointer">
+      <div id="album-picker-list" class="space-y-2 max-h-64 overflow-y-auto mb-4"></div>
+      <button onclick="KXApp.createAlbumFromPicker()" class="spring-btn upgrade-glass-btn w-full py-3 rounded-full text-xs font-bold text-white flex items-center justify-center gap-1.5 cursor-pointer">
         <i data-lucide="folder-plus" class="w-4 h-4 text-sky-300"></i> Create New Album
       </button>
     </div>
@@ -1695,20 +1690,21 @@ window.KXApp = (function () {
   function toast(msg, type = "info") {
     const host = document.getElementById("toast-host");
     if (!host) return;
+    host.innerHTML = "";
     const el = document.createElement("div");
     const styles = {
-      success: "bg-emerald-500/15 text-emerald-200 border-emerald-500/40",
-      error: "bg-rose-500/15 text-rose-200 border-rose-500/40",
-      info: "bg-slate-900/90 text-slate-100 border-slate-700/80"
+      success: "bg-[#061A17]/92 text-emerald-300 border-emerald-500/35",
+      error: "bg-[#1F0911]/92 text-rose-300 border-rose-500/40",
+      info: "bg-[#0B1022]/92 text-slate-100 border-white/15"
     };
-    el.className = `px-4 py-3 rounded-2xl border shadow-2xl backdrop-blur-2xl text-xs font-semibold flex items-center gap-2.5 transition-all duration-300 ${styles[type] || styles.info}`;
+    el.className = `px-3.5 py-2 rounded-full border shadow-[0_12px_36px_rgba(0,0,0,0.7)] backdrop-blur-2xl text-[11.5px] font-semibold flex items-center gap-2 whitespace-nowrap max-w-[88vw] truncate transition-all duration-250 ${styles[type] || styles.info}`;
     el.textContent = msg;
     host.appendChild(el);
     setTimeout(() => {
       el.style.opacity = "0";
-      el.style.transform = "translateY(8px)";
-      setTimeout(() => el.remove(), 280);
-    }, 3600);
+      el.style.transform = "translateY(-8px)";
+      setTimeout(() => el.remove(), 250);
+    }, 2800);
   }
 
   function hideBootSplash() {
@@ -2007,6 +2003,7 @@ window.KXApp = (function () {
     const progLabel = document.getElementById("upload-progress-label");
     progWrap?.classList.remove("hidden");
 
+    let savedCount = 0;
     for (let i = 0; i < files.length; i++) {
       const f = files[i];
       if (progLabel) progLabel.textContent = `Uploading (${i + 1}/${files.length}): ${f.name}`;
@@ -2038,13 +2035,14 @@ window.KXApp = (function () {
           });
           state.files.unshift(saved);
         }
-        toast(`Saved in Cloud ✓ (${f.name}) — Safe to delete from phone!`, "success");
+        savedCount++;
       } catch (err) {
         toast("Upload failed: " + (err.message || err), "error");
       }
     }
 
-    setTimeout(() => progWrap?.classList.add("hidden"), 600);
+    setTimeout(() => progWrap?.classList.add("hidden"), 350);
+    if (savedCount > 0) toast(savedCount === 1 ? "Saved in Cloud ✓" : `${savedCount} files saved ✓`, "success");
     render();
   }
 
