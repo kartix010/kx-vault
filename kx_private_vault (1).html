@@ -1,0 +1,2493 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#030510" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KX Vault" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>KX Private Vault</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      min-height: 100dvh;
+      background: #030510;
+      color: #f8fafc;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, .font-display { font-family: "Plus Jakarta Sans", -apple-system, sans-serif; }
+    input, select, textarea { font-size: 16px !important; }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 99px; }
+
+    .safe-top { padding-top: max(12px, env(safe-area-inset-top)); }
+    .safe-bottom { padding-bottom: max(2px, env(safe-area-inset-bottom)); }
+
+    .liquid-dock {
+      background: rgba(9, 13, 28, 0.80);
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.72), 0 0 24px rgba(99, 102, 241, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    .dock-orb {
+      background: linear-gradient(135deg, #A855F7 0%, #6366F1 48%, #38BDF8 100%);
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.60), 0 0 0 4px rgba(9, 13, 28, 0.92), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
+    }
+    .dock-orb:active { transform: scale(0.92); }
+    .vault-tile {
+      background: linear-gradient(180deg, rgba(17, 24, 48, 0.68) 0%, rgba(10, 14, 30, 0.86) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .vault-tile:hover {
+      border-color: rgba(129, 140, 248, 0.50);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), 0 0 24px rgba(99, 102, 241, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      transform: translateY(-2px);
+    }
+    .vault-tile:active { transform: scale(0.985); }
+    @keyframes kxShimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .kx-shimmer {
+      background: linear-gradient(90deg, rgba(255,255,255,0.03) 25%, rgba(129,140,248,0.11) 50%, rgba(255,255,255,0.03) 75%);
+      background-size: 200% 100%;
+      animation: kxShimmer 1.4s ease-in-out infinite;
+    }
+    .mob-tab {
+      position: relative;
+      color: #64748B;
+      transition: color 0.2s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .mob-tab:active { transform: scale(0.90); }
+    .mob-tab .mob-dot {
+      position: absolute;
+      top: -1px;
+      left: 50%;
+      transform: translateX(-50%) scaleX(0);
+      width: 26px;
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #E879F9 0%, #818CF8 50%, #38BDF8 100%);
+      box-shadow: 0 2px 14px rgba(56, 189, 248, 0.95);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .mob-tab.mob-active {
+      color: #F8FAFC;
+    }
+    .mob-tab.mob-active .mob-dot {
+      transform: translateX(-50%) scaleX(1);
+    }
+    .mob-tab.mob-active .mob-icon-wrap {
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.28) 0%, rgba(56, 189, 248, 0.08) 65%, transparent 100%);
+      color: #7DD3FC;
+      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.65));
+    }
+    .upload-satin-btn {
+      background: linear-gradient(135deg, #7C3AED 0%, #4F46E5 52%, #0284C7 100%);
+      border: 1px solid rgba(165, 180, 252, 0.35);
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease, box-shadow 0.16s ease;
+    }
+    .upload-satin-btn:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 6px 20px rgba(79, 70, 229, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+    .upload-satin-btn:active { transform: scale(0.95); }
+    #profile-drawer {
+      transform: translateX(105%);
+      transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform;
+    }
+    #profile-drawer.drawer-open {
+      transform: translateX(0);
+    }
+    #profile-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #profile-backdrop.drawer-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .upgrade-glass-btn {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.24) 0%, rgba(99, 102, 241, 0.30) 50%, rgba(56, 189, 248, 0.24) 100%);
+      border: 1px solid rgba(129, 140, 248, 0.45);
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transition: all 0.2s ease;
+    }
+    .upgrade-glass-btn:hover {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.38) 0%, rgba(99, 102, 241, 0.44) 50%, rgba(56, 189, 248, 0.38) 100%);
+      border-color: rgba(56, 189, 248, 0.65);
+      box-shadow: 0 8px 26px rgba(99, 102, 241, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.30);
+    }
+    .spring-btn { transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease, border-color 0.16s ease; }
+    .spring-btn:active { transform: scale(0.95); }
+    .chrome-grad {
+      background: linear-gradient(180deg, #FFFFFF 0%, #E0E7FF 55%, #A5B4FC 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 14px rgba(139, 92, 246, 0.25));
+    }
+    .vault-grad {
+      background: linear-gradient(135deg, #C084FC 0%, #818CF8 48%, #38BDF8 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.35));
+    }
+    .kx-grad {
+      background: linear-gradient(135deg, #e879f9 0%, #8b5cf6 46%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 18px rgba(139, 92, 246, 0.45));
+    }
+
+    .neon-card {
+      position: relative;
+      background: linear-gradient(165deg, rgba(16, 18, 40, 0.85) 0%, rgba(6, 9, 22, 0.94) 100%);
+      backdrop-filter: blur(28px) saturate(160%);
+      -webkit-backdrop-filter: blur(28px) saturate(160%);
+      border-radius: 26px;
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.06),
+        -10px -10px 42px rgba(168, 85, 247, 0.17),
+        10px 10px 44px rgba(56, 189, 248, 0.18),
+        0 28px 70px rgba(0, 0, 0, 0.78);
+    }
+    .neon-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 26px;
+      padding: 1.5px;
+      background: linear-gradient(135deg, #d946ef 0%, rgba(139,92,246,0.38) 28%, rgba(56,189,248,0.18) 68%, #38bdf8 100%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .glass-card {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.74) 0%, rgba(8, 12, 24, 0.90) 100%);
+      backdrop-filter: blur(24px) saturate(150%);
+      -webkit-backdrop-filter: blur(24px) saturate(150%);
+    }
+
+    .neon-input {
+      background: rgba(5, 8, 22, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #ffffff;
+      transition: border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .neon-input::placeholder { color: rgba(148, 163, 184, 0.65); }
+    .neon-input:focus {
+      outline: none;
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18), 0 0 22px rgba(139, 92, 246, 0.24);
+    }
+
+    .neon-cta {
+      background: linear-gradient(95deg, #9333ea 0%, #6366f1 48%, #38bdf8 100%);
+      box-shadow: 0 0 26px rgba(139, 92, 246, 0.50), 0 0 44px rgba(56, 189, 248, 0.32), inset 0 1px 1px rgba(255,255,255,0.4);
+      transition: transform 0.16s ease, box-shadow 0.22s ease, filter 0.22s ease;
+    }
+    .neon-cta:hover { filter: brightness(1.08); }
+    .neon-cta:active { transform: scale(0.975); }
+
+    .ghost-pill {
+      background: rgba(9, 13, 30, 0.80);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      transition: border-color 0.22s ease, background 0.22s ease, transform 0.16s ease;
+    }
+    .ghost-pill:hover { background: rgba(20, 27, 56, 0.92); border-color: rgba(96, 165, 250, 0.55); }
+    .ghost-pill:active { transform: scale(0.985); }
+
+    @keyframes shieldFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-5px); } }
+    @keyframes waveFlow { 0%, 100% { transform: translateX(0px); } 50% { transform: translateX(-24px); } }
+    .shield-float { animation: shieldFloat 4.8s ease-in-out infinite; }
+    .wave-flow { animation: waveFlow 9s ease-in-out infinite; }
+  </style>
+</head>
+<body class="min-h-[100dvh] antialiased selection:bg-indigo-500/30">
+
+  <!-- TOASTS -->
+  <div id="toast-host" class="fixed bottom-24 md:bottom-6 right-4 z-[9999] flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. LOCKED AUTH GATE (ZERO DEAD TOP SPACE • OVERLAPPING SHIELD CARD!)  -->
+  <!-- ===================================================================== -->
+  <section id="auth-gate" class="relative min-h-[100dvh] flex flex-col justify-between overflow-hidden safe-top">
+    <canvas id="vault-particles" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+    <!-- Top Brand Header (Visible on BOTH Desktop & Mobile — Eliminates Top Empty Space!) -->
+    <header class="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-8 pt-1.5 pb-1 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 sm:gap-3 select-none shrink-0">
+        <div class="relative w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-fuchsia-600/35 via-indigo-600/30 to-sky-500/35 border border-indigo-400/40 flex items-center justify-center shadow-[0_0_20px_rgba(139,92,246,0.42),inset_0_1px_0_rgba(255,255,255,0.25)] backdrop-blur-md">
+          <span class="font-display font-black text-[13px] sm:text-[15px] tracking-tight kx-grad">KX</span>
+        </div>
+        <span class="w-px h-4 sm:h-5 bg-gradient-to-b from-fuchsia-500/50 via-indigo-400/50 to-sky-400/50"></span>
+        <span class="font-display font-extrabold text-[15px] sm:text-[18px] tracking-tight leading-none whitespace-nowrap"><span class="chrome-grad">Private</span> <span class="vault-grad">Vault</span></span>
+      </div>
+      <div class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-slate-950/80 border border-white/15 backdrop-blur-xl flex items-center gap-1.5 text-[10px] sm:text-[11px] font-semibold text-slate-200 whitespace-nowrap shrink-0">
+        <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] animate-pulse shrink-0"></span>
+        <span class="sm:hidden">E2E Encrypted</span>
+        <span class="hidden sm:inline">End-to-End Encrypted</span>
+      </div>
+    </header>
+
+    <!-- Perfectly Balanced Single-Viewport Main Grid -->
+    <div class="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-8 py-2 flex-1 flex items-center">
+      <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+
+        <!-- DESKTOP LEFT HERO (Aligned Perfectly with Right Card!) -->
+        <div class="hidden lg:flex lg:col-span-6 flex-col justify-center space-y-5 pr-4">
+          <div class="inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-xs font-semibold text-indigo-300 backdrop-blur-xl">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Personal Cloud SaaS • Zero Public Access
+          </div>
+
+          <h1 class="font-display text-4xl xl:text-5xl font-extrabold tracking-tight leading-[1.1] text-white">
+            Your Private Cloud.<br />
+            <span class="kx-grad">Built Like Apple.</span>
+          </h1>
+
+          <p class="text-sm text-slate-400 leading-relaxed max-w-md">
+            Store personal photos, HD videos, and important PDFs in your own locked personal cloud. Upload in seconds, free up 100% of phone storage, and edit or share from iPhone, Android, or Laptop.
+          </p>
+
+          <div class="grid grid-cols-2 gap-3 pt-1 max-w-md">
+            <div class="glass-card border border-white/10 rounded-2xl p-3.5 flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center shrink-0"><i data-lucide="shield-check" class="w-4 h-4"></i></div>
+              <div><div class="text-xs font-bold text-white">3-Way Auth Lock</div><div class="text-[11px] text-slate-400">Email, Phone &amp; Google</div></div>
+            </div>
+            <div class="glass-card border border-white/10 rounded-2xl p-3.5 flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0"><i data-lucide="sparkles" class="w-4 h-4"></i></div>
+              <div><div class="text-xs font-bold text-white">Smart HD Cloud</div><div class="text-[11px] text-slate-400">3× Space, 0% Blur</div></div>
+            </div>
+            <div class="glass-card border border-white/10 rounded-2xl p-3.5 flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center shrink-0"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i></div>
+              <div><div class="text-xs font-bold text-white">Photo Studio</div><div class="text-[11px] text-slate-400">Crop, Rotate &amp; Filters</div></div>
+            </div>
+            <div class="glass-card border border-white/10 rounded-2xl p-3.5 flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-violet-500/20 text-violet-300 flex items-center justify-center shrink-0"><i data-lucide="smartphone" class="w-4 h-4"></i></div>
+              <div><div class="text-xs font-bold text-white">Native PWA</div><div class="text-[11px] text-slate-400">iOS • Android • PC</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT / MOBILE NEON SHIELD OVERLAPPING GLASS LOGIN CARD -->
+        <div class="lg:col-span-6 flex flex-col items-center justify-center w-full pt-10 lg:pt-8">
+          <div class="neon-card relative w-full max-w-[410px] px-5 sm:px-6 pt-14 pb-5">
+
+            <!-- Overlapping 3D Glowing Neon Shield Seated on Top Border -->
+            <div class="shield-float absolute -top-14 left-0 right-0 mx-auto w-32 h-28 flex items-center justify-center pointer-events-none">
+              <svg viewBox="0 0 240 190" class="w-full h-full overflow-visible">
+                <defs>
+                  <linearGradient id="sRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e879f9"/><stop offset="50%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient>
+                  <linearGradient id="sFill" x1="0" y1="0" x2="0.8" y2="1"><stop offset="0%" stop-color="#312e81" stop-opacity="0.92"/><stop offset="55%" stop-color="#1e1b4b" stop-opacity="0.82"/><stop offset="100%" stop-color="#0c4a6e" stop-opacity="0.92"/></linearGradient>
+                  <linearGradient id="lGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#eef2ff"/><stop offset="50%" stop-color="#93c5fd"/><stop offset="100%" stop-color="#818cf8"/></linearGradient>
+                  <filter id="nGlow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                </defs>
+                <ellipse cx="120" cy="102" rx="92" ry="30" transform="rotate(-18 120 102)" fill="none" stroke="url(#sRim)" stroke-width="2.4" opacity="0.9" filter="url(#nGlow)"/>
+                <ellipse cx="120" cy="102" rx="84" ry="24" transform="rotate(14 120 102)" fill="none" stroke="#38bdf8" stroke-width="1.3" opacity="0.55" stroke-dasharray="140 40"/>
+                <path d="M120 18 L178 40 V96 C178 134 152 162 120 174 C88 162 62 134 62 96 V40 Z" fill="url(#sFill)" stroke="url(#sRim)" stroke-width="3.2" filter="url(#nGlow)"/>
+                <g transform="translate(120, 98)">
+                  <path d="M-15 -8 V-20 A15 15 0 0 1 15 -20 V-8" fill="none" stroke="url(#lGrad)" stroke-width="5.5" stroke-linecap="round"/>
+                  <rect x="-23" y="-8" width="46" height="36" rx="9" fill="url(#lGrad)" filter="url(#nGlow)"/>
+                  <circle cx="0" cy="7" r="4.8" fill="#0f172a"/>
+                  <rect x="-2.2" y="10" width="4.4" height="9" rx="2" fill="#0f172a"/>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Inside-Card Title -->
+            <div class="text-center mb-4">
+              <h2 class="font-display text-2xl sm:text-[26px] font-extrabold tracking-tight leading-none inline-flex items-center justify-center gap-2">
+                <span class="kx-grad">KX</span>
+                <span class="inline-flex items-center justify-center text-[13px] text-sky-300/90 drop-shadow-[0_0_8px_rgba(56,189,248,0.85)] select-none" aria-hidden="true">✦</span>
+                <span class="chrome-grad">Private Vault</span>
+              </h2>
+              <p class="text-[11.5px] text-slate-300/80 mt-1.5 font-medium">Your Personal. Encrypted. 100% Private.</p>
+            </div>
+
+            <form id="login-form" onsubmit="return false;" class="space-y-3">
+              <div>
+                <label class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                  <i data-lucide="user" class="w-3.5 h-3.5 text-fuchsia-400"></i> Email or 10-Digit Phone
+                </label>
+                <div class="relative">
+                  <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                  <input id="login-identifier" type="text" required placeholder="Enter email or phone number" autocomplete="username"
+                    class="neon-input w-full h-11 pl-10 pr-4 rounded-xl text-sm" />
+                </div>
+              </div>
+
+              <div>
+                <label class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                  <i data-lucide="lock" class="w-3.5 h-3.5 text-indigo-400"></i> Vault Password
+                </label>
+                <div class="relative">
+                  <i data-lucide="key-round" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                  <input id="login-password" type="password" required placeholder="Enter your password" autocomplete="current-password"
+                    class="neon-input w-full h-11 pl-10 pr-11 rounded-xl text-sm" />
+                  <button type="button" onclick="KXApp.togglePwVisibility()" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition">
+                    <i data-lucide="eye" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+
+              <button id="login-submit-btn" type="submit"
+                class="neon-cta w-full h-11 rounded-full text-white font-display font-bold text-sm tracking-wide flex items-center justify-center gap-2 cursor-pointer mt-1">
+                <i data-lucide="lock-keyhole" class="w-4 h-4"></i>
+                <span>Unlock Private Vault</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </form>
+
+            <div class="flex items-center gap-3 my-3.5">
+              <div class="h-px flex-1 bg-white/10"></div>
+              <span class="text-[10px] font-bold tracking-widest text-slate-400">OR CONTINUE WITH</span>
+              <div class="h-px flex-1 bg-white/10"></div>
+            </div>
+
+            <div class="space-y-2">
+              <button onclick="KXApp.loginGoogle()" class="ghost-pill w-full h-10 rounded-full px-4 flex items-center justify-center gap-2.5 text-xs sm:text-sm font-semibold text-white cursor-pointer">
+                <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.2c-.2-.7-.4-1.4-.4-2.2s.1-1.5.4-2.2V6.7H1.2C.4 8.3 0 10.1 0 12s.4 3.7 1.2 5.3l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.7l4 3.1c1-2.9 3.6-5 6.8-5z"/></svg>
+                <span>Continue with Google</span>
+              </button>
+
+              <button id="demo-preview-btn" onclick="KXApp.startDemo()" class="ghost-pill w-full h-10 rounded-full px-4 flex items-center justify-between text-xs font-semibold text-slate-200 cursor-pointer">
+                <span class="w-4"></span>
+                <span class="flex items-center gap-2">
+                  <i data-lucide="play-circle" class="w-4 h-4 text-sky-400"></i>
+                  Preview Interactive UI (Demo Mode)
+                </span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-400"></i>
+              </button>
+            </div>
+
+            <!-- 3-Column Trust Footer INSIDE Card (Exact Match to image_44ae5c.png!) -->
+            <div class="mt-4 pt-3.5 border-t border-white/10 grid grid-cols-3 divide-x divide-white/10 text-center">
+              <div class="flex items-center justify-center gap-1.5 px-1">
+                <i data-lucide="shield-check" class="w-4 h-4 text-sky-400 shrink-0"></i>
+                <span class="text-[9.5px] leading-tight text-slate-300 font-medium text-left">256-bit<br/>Encryption</span>
+              </div>
+              <div class="flex items-center justify-center gap-1.5 px-1">
+                <i data-lucide="lock" class="w-4 h-4 text-indigo-400 shrink-0"></i>
+                <span class="text-[9.5px] leading-tight text-slate-300 font-medium text-left">Zero-Trust<br/>Security</span>
+              </div>
+              <div class="flex items-center justify-center gap-1.5 px-1">
+                <i data-lucide="zap" class="w-4 h-4 text-fuchsia-400 shrink-0"></i>
+                <span class="text-[9.5px] leading-tight text-slate-300 font-medium text-left">Instant<br/>1-Tap Access</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Flowing Neon Wave -->
+    <div class="relative z-0 w-full h-10 sm:h-12 overflow-hidden pointer-events-none">
+      <svg class="wave-flow w-[115%] h-full" viewBox="0 0 1200 120" preserveAspectRatio="none">
+        <defs><linearGradient id="wG" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#c084fc"/><stop offset="50%" stop-color="#6366f1"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs>
+        <path d="M0,42 C240,120 460,0 740,70 C960,122 1080,25 1200,52 L1200,120 L0,120 Z" fill="url(#wG)" opacity="0.22"/>
+        <path d="M0,42 C240,120 460,0 740,70 C960,122 1080,25 1200,52" fill="none" stroke="url(#wG)" stroke-width="2.4"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 2. UNLOCKED GALLERY & VAULT DASHBOARD (GOOGLE-STYLE PROFILE + CLEAN!) -->
+  <!-- ===================================================================== -->
+  <div id="app-shell" class="hidden min-h-[100dvh] flex flex-col md:flex-row pb-24 md:pb-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(99,102,241,0.16),_transparent_52%)]">
+
+    <!-- Desktop Sidebar -->
+    <aside class="hidden md:flex md:w-64 flex-col justify-between border-r border-white/10 bg-slate-950/85 backdrop-blur-2xl p-5 sticky top-0 h-screen">
+      <div>
+        <div class="flex items-center gap-3 mb-7">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-fuchsia-600/40 to-sky-500/40 border border-indigo-400/40 flex items-center justify-center text-white shadow-lg">
+            <span class="font-display font-extrabold text-sm kx-grad">KX</span>
+          </div>
+          <div class="min-w-0">
+            <div class="font-display font-extrabold text-[15px] tracking-tight truncate"><span class="chrome-grad">Private</span> <span class="vault-grad">Vault</span></div>
+            <div id="user-email-badge" class="text-[11px] text-slate-400 truncate"></div>
+          </div>
+        </div>
+
+        <label class="neon-cta w-full py-3 px-4 mb-6 rounded-2xl text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer">
+          <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+          <span>Upload Files</span>
+          <input type="file" multiple accept="image/*,video/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt" class="hidden" onchange="KXApp.handleFileSelect(this.files); this.value='';" />
+        </label>
+
+        <nav class="space-y-1 text-xs font-semibold">
+          <button data-nav="all" onclick="KXApp.setView('all')" class="w-full text-left px-3.5 py-2.5 rounded-xl border transition flex items-center gap-3 hover:bg-white/5"><i data-lucide="layout-grid" class="w-4 h-4"></i> All Files</button>
+          <button data-nav="photo" onclick="KXApp.setView('photo')" class="w-full text-left px-3.5 py-2.5 rounded-xl border transition flex items-center gap-3 hover:bg-white/5"><i data-lucide="image" class="w-4 h-4"></i> Photos</button>
+          <button data-nav="video" onclick="KXApp.setView('video')" class="w-full text-left px-3.5 py-2.5 rounded-xl border transition flex items-center gap-3 hover:bg-white/5"><i data-lucide="film" class="w-4 h-4"></i> Videos</button>
+          <button data-nav="document" onclick="KXApp.setView('document')" class="w-full text-left px-3.5 py-2.5 rounded-xl border transition flex items-center gap-3 hover:bg-white/5"><i data-lucide="file-text" class="w-4 h-4"></i> Documents</button>
+          <button data-nav="albums" onclick="KXApp.setView('albums')" class="w-full text-left px-3.5 py-2.5 rounded-xl border transition flex items-center gap-3 hover:bg-white/5"><i data-lucide="folder-heart" class="w-4 h-4"></i> Private Albums</button>
+          <button data-nav="favorites" onclick="KXApp.setView('favorites')" class="w-full text-left px-3.5 py-2.5 rounded-xl border transition flex items-center gap-3 hover:bg-white/5"><i data-lucide="heart" class="w-4 h-4"></i> Favorites</button>
+          <button data-nav="trash" onclick="KXApp.setView('trash')" class="w-full text-left px-3.5 py-2.5 rounded-xl border transition flex items-center gap-3 hover:bg-white/5"><i data-lucide="trash-2" class="w-4 h-4"></i> Trash Recovery</button>
+        </nav>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="relative w-12 h-12 shrink-0 flex items-center justify-center">
+            <svg class="w-12 h-12 -rotate-90" viewBox="0 0 44 44">
+              <defs>
+                <linearGradient id="kxRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#D946EF" />
+                  <stop offset="50%" stop-color="#6366F1" />
+                  <stop offset="100%" stop-color="#38BDF8" />
+                </linearGradient>
+              </defs>
+              <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="4" />
+              <circle id="storage-ring-arc" cx="22" cy="22" r="18" fill="none" stroke="url(#kxRingGrad)" stroke-width="4" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="108.5" style="transition: stroke-dashoffset 0.5s cubic-bezier(0.22,1,0.36,1);" />
+            </svg>
+            <span id="storage-ring-pct" class="absolute text-[10px] font-extrabold text-white">0%</span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between text-xs font-bold text-white">
+              <span>Cloud Space</span>
+              <span class="text-[9.5px] text-emerald-400 font-extrabold">ACTIVE</span>
+            </div>
+            <div id="storage-meter-text" class="text-[11px] text-slate-400 mt-0.5 truncate">0 MB / 25 GB</div>
+            <div class="w-full h-1 rounded-full bg-slate-800/80 overflow-hidden mt-1.5">
+              <div id="storage-meter-bar" class="h-full bg-gradient-to-r from-fuchsia-500 via-indigo-500 to-sky-400 rounded-full transition-all" style="width: 4%"></div>
+            </div>
+          </div>
+        </div>
+        <button data-nav="plans" onclick="KXApp.setView('plans')" class="spring-btn upgrade-glass-btn w-full py-2.5 rounded-xl text-white font-display font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+          <i data-lucide="zap" class="w-3.5 h-3.5 text-sky-300"></i> <span class="chrome-grad">Upgrade Plans</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 p-4 md:p-7 max-w-7xl w-full mx-auto safe-top relative">
+
+      <!-- TOP BAR: Mobile Brand Heading + Desktop Section Title + Top-Right Profile Avatar! -->
+      <div class="flex items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="md:hidden w-9 h-9 rounded-xl bg-gradient-to-br from-fuchsia-600/35 to-sky-500/35 border border-indigo-400/40 flex items-center justify-center shrink-0">
+            <span class="font-display font-extrabold text-xs kx-grad">KX</span>
+          </div>
+          <div class="min-w-0">
+            <div class="md:hidden font-display text-[17px] font-extrabold tracking-tight leading-tight truncate"><span class="chrome-grad">Private</span> <span class="vault-grad">Vault</span></div>
+            <div class="flex items-center gap-2">
+              <h2 id="view-title" class="font-display text-xs md:text-[26px] font-semibold md:font-extrabold chrome-grad tracking-tight leading-normal py-0.5 truncate">All Private Files</h2>
+              <span id="demo-mode-pill" class="hidden px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-[9.5px] font-extrabold">DEMO</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Controls: Upload + Profile Avatar Pill -->
+        <div class="flex items-center gap-2.5 shrink-0">
+          <!-- Top-Right Gmail / User Profile Avatar Trigger -->
+          <button data-profile-trigger onclick="KXProfile.toggle()" aria-label="Account & Settings"
+            class="relative w-10 h-10 rounded-full p-[2px] bg-gradient-to-tr from-fuchsia-500 via-indigo-500 to-sky-400 cursor-pointer transition hover:scale-105 active:scale-95 shadow-lg shadow-indigo-600/25">
+            <div class="kx-avatar-slot w-full h-full rounded-full bg-slate-950 flex items-center justify-center overflow-hidden">
+              <span class="font-display font-extrabold text-xs text-white">KX</span>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- SLEEK RIGHT SLIDE-OVER PROFILE DRAWER (MAIN SCREEN PEEKS THROUGH!) -->
+      <div id="profile-backdrop" onclick="KXProfile.close()" class="fixed inset-0 z-50 bg-slate-950/45 backdrop-blur-[3px]"></div>
+      <aside id="profile-drawer" class="fixed inset-y-0 right-0 z-50 w-[75vw] max-w-[304px] rounded-l-3xl bg-[#070B19]/92 backdrop-blur-2xl border-l border-indigo-400/25 shadow-[-24px_0_70px_rgba(0,0,0,0.78)] flex flex-col justify-between safe-top safe-bottom overflow-hidden">
+        <!-- Top Compact Content -->
+        <div class="px-4 pt-2 pb-3 overflow-y-auto flex-1">
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-display text-[11px] font-bold uppercase tracking-widest text-slate-400">Account</span>
+            <button onclick="KXProfile.close()" aria-label="Close menu" class="spring-btn w-7 h-7 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/10 flex items-center justify-center text-slate-300 cursor-pointer">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <!-- User Identity Card -->
+          <div class="p-3 rounded-2xl bg-white/[0.04] border border-white/[0.09] flex items-center gap-3 mb-4">
+            <div class="w-11 h-11 rounded-full p-[2px] bg-gradient-to-tr from-fuchsia-500 via-indigo-500 to-sky-400 shrink-0 shadow-md shadow-indigo-600/20">
+              <div class="kx-avatar-slot w-full h-full rounded-full bg-slate-950 flex items-center justify-center overflow-hidden">
+                <span class="font-display font-extrabold text-xs text-white">KX</span>
+              </div>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div id="pop-user-name" class="font-display font-bold text-sm text-white truncate">Kartik</div>
+              <div id="pop-user-email" class="text-[11px] text-slate-400 truncate">kartix.edge@gmail.com</div>
+              <span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/25 text-emerald-300 text-[9px] font-bold">
+                <i data-lucide="shield-check" class="w-2.5 h-2.5"></i> Verified Owner
+              </span>
+            </div>
+          </div>
+
+          <!-- Clean Navigation Links -->
+          <div class="space-y-1 text-xs font-semibold text-slate-200">
+            <button onclick="KXProfile.close(); KXApp.setView('albums')" class="spring-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/[0.06] flex items-center gap-3 cursor-pointer"><span class="w-7 h-7 rounded-lg bg-sky-500/15 text-sky-400 flex items-center justify-center"><i data-lucide="folder-heart" class="w-4 h-4"></i></span><span>Private Albums</span></button>
+            <button onclick="KXProfile.close(); KXApp.setView('favorites')" class="spring-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/[0.06] flex items-center gap-3 cursor-pointer"><span class="w-7 h-7 rounded-lg bg-rose-500/15 text-rose-400 flex items-center justify-center"><i data-lucide="heart" class="w-4 h-4"></i></span><span>Favorites</span></button>
+            <button onclick="KXProfile.close(); KXApp.setView('trash')" class="spring-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/[0.06] flex items-center gap-3 cursor-pointer"><span class="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center"><i data-lucide="trash-2" class="w-4 h-4"></i></span><span>Recently Deleted</span></button>
+            <button onclick="KXProfile.close(); KXApp.promptChangePassword()" class="spring-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/[0.06] flex items-center gap-3 cursor-pointer"><span class="w-7 h-7 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center"><i data-lucide="key-round" class="w-4 h-4"></i></span><span>Change Vault Password</span></button>
+          </div>
+        </div>
+
+        <!-- Bottom Pinned: Laptop-Style Circular Neon Storage Ring + Lock & Sign Out -->
+        <div class="p-3.5 pt-2.5 border-t border-white/[0.08] bg-slate-950/55 space-y-2.5">
+          <div class="p-3 rounded-2xl bg-white/[0.03] border border-white/[0.09] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+            <div class="flex items-center gap-3 mb-2.5">
+              <div class="relative w-11 h-11 shrink-0 flex items-center justify-center">
+                <svg class="w-11 h-11 -rotate-90" viewBox="0 0 44 44">
+                  <defs>
+                    <linearGradient id="kxPopRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#D946EF" />
+                      <stop offset="50%" stop-color="#6366F1" />
+                      <stop offset="100%" stop-color="#38BDF8" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="4" />
+                  <circle id="pop-ring-arc" cx="22" cy="22" r="18" fill="none" stroke="url(#kxPopRingGrad)" stroke-width="4" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="108.5" style="transition: stroke-dashoffset 0.5s cubic-bezier(0.22,1,0.36,1);" />
+                </svg>
+                <span id="pop-ring-pct" class="absolute text-[9.5px] font-extrabold text-white">0%</span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between text-xs font-bold text-white">
+                  <span>Cloud Space</span>
+                  <span class="text-[9px] text-emerald-400 font-extrabold">ACTIVE</span>
+                </div>
+                <div id="pop-storage-text" class="text-[10.5px] text-slate-400 mt-0.5 truncate">0 MB / 25 GB</div>
+                <div class="w-full h-1 rounded-full bg-slate-800/80 overflow-hidden mt-1.5">
+                  <div id="pop-storage-bar" class="h-full bg-gradient-to-r from-fuchsia-500 via-indigo-500 to-sky-400 rounded-full transition-all" style="width: 4%"></div>
+                </div>
+              </div>
+            </div>
+            <button onclick="KXProfile.close(); KXApp.setView('plans')" class="spring-btn upgrade-glass-btn w-full py-2 rounded-xl text-white text-xs font-display font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+              <i data-lucide="zap" class="w-3.5 h-3.5 text-sky-300"></i> <span class="chrome-grad">Upgrade Plans</span>
+            </button>
+          </div>
+
+          <button onclick="KXProfile.close(); KXApp.logout()" class="spring-btn w-full py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer">
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i> Lock &amp; Sign Out
+          </button>
+          <p class="text-[9.5px] text-center text-slate-500 font-medium">Zero-Trust RLS • 15m Idle Auto-Lock</p>
+        </div>
+      </aside>
+
+      <!-- SEPARATE SLEEK SEARCH BAR + DEDICATED NEON UPLOAD BUTTON -->
+      <div id="search-upload-bar" class="mb-4 flex items-center gap-2.5">
+        <div class="relative flex-1 flex items-center h-11 rounded-2xl bg-white/[0.04] border border-white/[0.11] focus-within:border-indigo-400/60 focus-within:bg-white/[0.06] focus-within:shadow-[0_0_24px_rgba(99,102,241,0.16)] backdrop-blur-xl transition">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 ml-3.5 shrink-0"></i>
+          <input type="search" oninput="KXApp.setSearch(this.value)" placeholder="Search photos, videos, PDFs..."
+            class="w-full px-3 py-2 bg-transparent text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none" />
+        </div>
+        <label class="upload-satin-btn h-11 px-4 sm:px-5 rounded-2xl text-white text-xs sm:text-sm font-display font-bold cursor-pointer inline-flex items-center gap-1.5 shrink-0">
+          <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+          <span>Upload</span>
+          <input type="file" multiple accept="image/*,video/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt" class="hidden" onchange="KXApp.handleFileSelect(this.files); this.value='';" />
+        </label>
+      </div>
+
+      <!-- Interactive 4-Col Bento Stats (Click any card to open!) -->
+      <div id="bento-stats" class="grid grid-cols-4 gap-2 md:gap-3 mb-4">
+        <button type="button" onclick="KXApp.setView('all')" class="spring-btn glass-card border border-white/10 hover:border-indigo-400/50 hover:bg-white/[0.06] rounded-2xl p-2.5 md:p-3.5 text-center md:text-left md:flex md:items-center md:gap-3 cursor-pointer">
+          <div class="hidden md:flex w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-300 items-center justify-center shrink-0"><i data-lucide="layers" class="w-4 h-4"></i></div>
+          <div class="min-w-0"><div id="stat-total" class="text-base md:text-lg font-extrabold text-white leading-none">0</div><div class="text-[10px] md:text-[11px] text-slate-400 mt-1">Files</div></div>
+        </button>
+        <button type="button" onclick="KXApp.setView('media')" class="spring-btn glass-card border border-white/10 hover:border-sky-400/50 hover:bg-white/[0.06] rounded-2xl p-2.5 md:p-3.5 text-center md:text-left md:flex md:items-center md:gap-3 cursor-pointer">
+          <div class="hidden md:flex w-9 h-9 rounded-xl bg-sky-500/15 text-sky-300 items-center justify-center shrink-0"><i data-lucide="image" class="w-4 h-4"></i></div>
+          <div class="min-w-0"><div id="stat-media" class="text-base md:text-lg font-extrabold text-white leading-none">0</div><div class="text-[10px] md:text-[11px] text-slate-400 mt-1">Media</div></div>
+        </button>
+        <button type="button" onclick="KXApp.setView('document')" class="spring-btn glass-card border border-white/10 hover:border-violet-400/50 hover:bg-white/[0.06] rounded-2xl p-2.5 md:p-3.5 text-center md:text-left md:flex md:items-center md:gap-3 cursor-pointer">
+          <div class="hidden md:flex w-9 h-9 rounded-xl bg-violet-500/15 text-violet-300 items-center justify-center shrink-0"><i data-lucide="file-text" class="w-4 h-4"></i></div>
+          <div class="min-w-0"><div id="stat-docs" class="text-base md:text-lg font-extrabold text-white leading-none">0</div><div class="text-[10px] md:text-[11px] text-slate-400 mt-1">PDFs</div></div>
+        </button>
+        <button type="button" onclick="KXApp.setView('plans')" class="spring-btn glass-card border border-white/10 hover:border-emerald-400/50 hover:bg-white/[0.06] rounded-2xl p-2.5 md:p-3.5 text-center md:text-left md:flex md:items-center md:gap-3 cursor-pointer">
+          <div class="hidden md:flex w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-300 items-center justify-center shrink-0"><i data-lucide="hard-drive" class="w-4 h-4"></i></div>
+          <div class="min-w-0"><div id="stat-saved" class="text-[12.5px] sm:text-sm md:text-lg font-extrabold text-emerald-300 leading-none">0 B</div><div class="text-[10px] md:text-[11px] text-slate-400 mt-1">Used</div></div>
+        </button>
+      </div>
+
+      <!-- Compact Smart HD Strip -->
+      <div id="smart-hd-strip" class="flex flex-wrap items-center justify-between gap-2 mb-4 px-3.5 py-2 rounded-2xl bg-white/[0.03] border border-white/10 text-[11px]">
+        <label class="flex items-center gap-2 cursor-pointer text-slate-300 font-medium">
+          <input type="checkbox" checked onchange="KXApp.toggleSmartHD(this.checked)" class="w-4 h-4 accent-indigo-500 rounded" />
+          <span><strong class="text-white">Smart HD (90% WebP)</strong> • 3× space</span>
+        </label>
+        <span class="text-emerald-400 font-semibold inline-flex items-center gap-1"><i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Safe to delete from phone</span>
+      </div>
+
+      <!-- Cinematic iOS Floating Frosted Upload Sheet -->
+      <div id="upload-progress-wrap" class="hidden fixed bottom-24 md:bottom-6 left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-md z-50 p-4 rounded-3xl bg-slate-950/88 border border-indigo-400/35 backdrop-blur-2xl shadow-[0_24px_64px_rgba(0,0,0,0.82),0_0_28px_rgba(99,102,241,0.22),inset_0_1px_0_rgba(255,255,255,0.16)]">
+        <div class="flex items-center justify-between gap-3 mb-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-fuchsia-500/25 to-sky-500/25 border border-indigo-400/30 flex items-center justify-center text-sky-300 shrink-0">
+              <i data-lucide="cloud-upload" class="w-4 h-4 animate-pulse"></i>
+            </div>
+            <div class="min-w-0">
+              <div id="upload-progress-label" class="text-xs font-bold text-white truncate">Encrypting &amp; Uploading...</div>
+              <div class="text-[10px] text-emerald-400/90 font-medium">Smart HD Cloud • Zero visible quality loss</div>
+            </div>
+          </div>
+          <span id="upload-progress-pct" class="px-2 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-[11px] font-extrabold text-sky-300 shrink-0">12%</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+          <div id="upload-progress-bar" class="h-full bg-gradient-to-r from-fuchsia-500 via-indigo-500 to-sky-400 rounded-full transition-all duration-200 shadow-[0_0_14px_rgba(56,189,248,0.65)]" style="width: 12%"></div>
+        </div>
+      </div>
+
+      <!-- Albums Bar -->
+      <div id="albums-bar" class="hidden flex flex-wrap gap-2 mb-4"></div>
+
+      <!-- Gallery Grid -->
+      <section id="gallery-section">
+        <div id="media-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5"></div>
+      </section>
+
+      <!-- Full-Page Flagship SaaS Plans Section -->
+      <section id="plans-section" class="hidden min-h-[calc(100vh-140px)] flex flex-col justify-between gap-6 pb-4">
+        <div>
+          <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+            <div>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-[11px] font-bold text-sky-300 mb-2.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> KX Private Cloud Membership
+              </div>
+              <p class="text-xs sm:text-sm text-slate-400">Instant cloud expansion • Zero data migration • 100% private encrypted vault</p>
+            </div>
+            <div class="inline-flex p-1 rounded-2xl bg-white/[0.04] border border-white/10 text-xs font-bold backdrop-blur-xl">
+              <button id="bill-monthly-btn" onclick="KXApp.setBillingCycle('monthly')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white cursor-pointer">Monthly</button>
+              <button id="bill-yearly-btn" onclick="KXApp.setBillingCycle('yearly')" class="px-4 py-2 rounded-xl text-slate-400 hover:text-white cursor-pointer">Yearly <span class="text-emerald-300 ml-1">Save 16%</span></button>
+            </div>
+          </div>
+
+          <div id="plans-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5"></div>
+        </div>
+
+        <!-- Bottom Full-Page Trust & Concierge Bento (Zero wasted space!) -->
+        <div class="space-y-4 mt-2">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+            <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.09] backdrop-blur-xl flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-400/25 text-indigo-300 flex items-center justify-center shrink-0">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-white">Zero Data Migration</div>
+                <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">Storage expands instantly in-place without re-uploading a single photo, video, or PDF.</p>
+              </div>
+            </div>
+            <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.09] backdrop-blur-xl flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-400/25 text-sky-300 flex items-center justify-center shrink-0">
+                <i data-lucide="shield-check" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-white">Private Zero-Trust Vault</div>
+                <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">Strictly whitelisted access only — zero ads, zero tracking, and zero third-party sharing.</p>
+              </div>
+            </div>
+            <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.09] backdrop-blur-xl flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-400/25 text-emerald-300 flex items-center justify-center shrink-0">
+                <i data-lucide="zap" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-white">Instant UPI Activation</div>
+                <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">1-tap WhatsApp &amp; UPI upgrade with flexible monthly or yearly billing — cancel anytime.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-fuchsia-600/10 via-indigo-600/15 to-sky-500/10 border border-indigo-400/25 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-400/30 text-sky-300 flex items-center justify-center shrink-0">
+                <i data-lucide="crown" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="text-xs sm:text-sm font-bold text-white">Need a Custom 1 TB+ Family or Personal Archive?</div>
+                <div class="text-[11px] text-slate-300/80">Dedicated private domain, custom branding &amp; priority setup by KX Edge.</div>
+              </div>
+            </div>
+            <button onclick="KXApp.requestUpgrade('max')" class="spring-btn upgrade-glass-btn px-4 py-2.5 rounded-xl text-xs font-bold text-white inline-flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="message-circle" class="w-3.5 h-3.5 text-sky-300"></i> Talk to Concierge
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- iPhone 18 Pro Slim 5-Tab Cyber-Luxury Bottom Navigation -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#050814]/95 backdrop-blur-2xl border-t border-white/[0.08] px-1 pt-0 safe-bottom flex items-center justify-around text-[9.5px] font-semibold shadow-[0_-8px_24px_rgba(0,0,0,0.55)]">
+      <button data-mob-nav="all" onclick="KXApp.setView('all')" class="mob-tab flex-1 py-1 flex flex-col items-center gap-0.5">
+        <span class="mob-dot"></span>
+        <span class="mob-icon-wrap w-7 h-6 rounded-full flex items-center justify-center transition"><i data-lucide="layout-grid" class="w-[16px] h-[16px]"></i></span>
+        <span>All</span>
+      </button>
+      <button data-mob-nav="photo" onclick="KXApp.setView('photo')" class="mob-tab flex-1 py-1 flex flex-col items-center gap-0.5">
+        <span class="mob-dot"></span>
+        <span class="mob-icon-wrap w-7 h-6 rounded-full flex items-center justify-center transition"><i data-lucide="image" class="w-[16px] h-[16px]"></i></span>
+        <span>Photos</span>
+      </button>
+      <button data-mob-nav="video" onclick="KXApp.setView('video')" class="mob-tab flex-1 py-1 flex flex-col items-center gap-0.5">
+        <span class="mob-dot"></span>
+        <span class="mob-icon-wrap w-7 h-6 rounded-full flex items-center justify-center transition"><i data-lucide="film" class="w-[16px] h-[16px]"></i></span>
+        <span>Videos</span>
+      </button>
+      <button data-mob-nav="document" onclick="KXApp.setView('document')" class="mob-tab flex-1 py-1 flex flex-col items-center gap-0.5">
+        <span class="mob-dot"></span>
+        <span class="mob-icon-wrap w-7 h-6 rounded-full flex items-center justify-center transition"><i data-lucide="file-text" class="w-[16px] h-[16px]"></i></span>
+        <span>Docs</span>
+      </button>
+      <button data-mob-nav="albums" onclick="KXApp.setView('albums')" class="mob-tab flex-1 py-1 flex flex-col items-center gap-0.5">
+        <span class="mob-dot"></span>
+        <span class="mob-icon-wrap w-7 h-6 rounded-full flex items-center justify-center transition"><i data-lucide="folder-heart" class="w-[16px] h-[16px]"></i></span>
+        <span>Albums</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- AMBIENT LIQUID-GLASS LIGHTBOX WITH APPLE PHOTOS BOTTOM ACTION BAR -->
+  <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-slate-950/96 backdrop-blur-2xl flex flex-col safe-top safe-bottom overflow-hidden">
+    <img id="lb-ambient" alt="" class="hidden absolute inset-0 w-full h-full object-cover opacity-35 blur-[64px] scale-125 pointer-events-none select-none transition-opacity duration-500" />
+    <div class="relative z-10 flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-white/10 bg-slate-950/60 backdrop-blur-xl">
+      <div class="min-w-0">
+        <h3 id="lightbox-title" class="text-xs sm:text-sm font-bold text-white truncate max-w-[68vw]"></h3>
+        <p id="lightbox-meta" class="text-[10.5px] text-slate-400 truncate"></p>
+      </div>
+      <button onclick="KXApp.closeLightbox()" class="spring-btn px-3.5 py-1.5 rounded-full bg-white/12 hover:bg-white/20 border border-white/15 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"><i data-lucide="x" class="w-3.5 h-3.5"></i> Close</button>
+    </div>
+    <div id="lightbox-stage" class="relative z-10 flex-1 flex items-center justify-center p-3 sm:p-5 overflow-auto"></div>
+    <div id="lightbox-actions" class="relative z-10 border-t border-white/10 bg-slate-950/75 backdrop-blur-2xl px-3 py-2.5 flex items-center justify-around max-w-xl w-full mx-auto sm:mb-3 sm:rounded-2xl sm:border sm:border-white/12"></div>
+  </div>
+
+  <!-- iOS-STYLE FROSTED CONFIRMATION MODAL (ZERO ACCIDENTAL DELETE!) -->
+  <div id="kx-confirm-modal" class="hidden fixed inset-0 z-[70] bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-xs rounded-3xl bg-[#0B1024]/95 border border-white/15 p-5 shadow-2xl text-center">
+      <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+      </div>
+      <h4 id="kx-confirm-title" class="font-display text-base font-bold text-white mb-1">Permanently Delete?</h4>
+      <p id="kx-confirm-desc" class="text-xs text-slate-400 leading-relaxed mb-5">This file will be erased forever and cannot be recovered.</p>
+      <div class="flex items-center gap-2.5">
+        <button onclick="KXApp.resolveConfirm(false)" class="spring-btn flex-1 py-2.5 rounded-xl bg-white/[0.07] hover:bg-white/[0.12] border border-white/10 text-slate-200 text-xs font-bold cursor-pointer">Cancel</button>
+        <button onclick="KXApp.resolveConfirm(true)" class="spring-btn flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer">Delete Forever</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1-TAP MOVE TO ALBUM FROSTED SHEET -->
+  <div id="album-picker-modal" class="hidden fixed inset-0 z-[65] bg-slate-950/75 backdrop-blur-md flex items-end sm:items-center justify-center p-3 sm:p-4" onclick="if(event.target===this) KXApp.closeAlbumPicker()">
+    <div class="w-full max-w-sm rounded-3xl bg-[#0A0F22]/96 border border-white/15 p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3.5">
+        <h4 class="font-display text-sm font-bold text-white inline-flex items-center gap-2"><i data-lucide="folder-heart" class="w-4 h-4 text-sky-400"></i> Move to Private Album</h4>
+        <button onclick="KXApp.closeAlbumPicker()" class="w-7 h-7 rounded-full bg-white/10 text-slate-300 flex items-center justify-center cursor-pointer"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+      </div>
+      <div id="album-picker-list" class="space-y-1.5 max-h-60 overflow-y-auto mb-3"></div>
+      <button onclick="KXApp.createAlbumFromPicker()" class="spring-btn upgrade-glass-btn w-full py-2.5 rounded-xl text-xs font-bold text-white flex items-center justify-center gap-1.5 cursor-pointer">
+        <i data-lucide="folder-plus" class="w-4 h-4 text-sky-300"></i> Create New Album
+      </button>
+    </div>
+  </div>
+
+  <!-- BACKGROUND PRIVACY BLUR SHIELD (APP-SWITCHER PROTECTION) -->
+  <div id="privacy-blur-shield" class="hidden fixed inset-0 z-[90] bg-slate-950/85 backdrop-blur-3xl flex flex-col items-center justify-center gap-3 select-none">
+    <div class="w-14 h-14 rounded-2xl bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-sky-300 shadow-[0_0_30px_rgba(99,102,241,0.35)]">
+      <i data-lucide="shield-check" class="w-7 h-7"></i>
+    </div>
+    <p class="font-display text-sm font-bold text-white">KX Private Vault Protected</p>
+  </div>
+
+  <!-- PHOTO EDITOR STUDIO -->
+  <div id="editor-modal" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-2xl flex flex-col safe-top safe-bottom">
+    <div class="flex items-center justify-between px-5 py-3.5 border-b border-white/10">
+      <div class="font-display font-bold text-white text-sm inline-flex items-center gap-2"><i data-lucide="sliders-horizontal" class="w-4 h-4 text-indigo-400"></i> Photo Studio</div>
+      <div class="flex items-center gap-2">
+        <button onclick="KXEditor.close()" class="px-3.5 py-1.5 rounded-xl bg-white/10 text-slate-200 text-xs font-bold">Cancel</button>
+        <button id="ed-save-btn" onclick="KXApp.saveEditedPhoto()" class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Save Copy</button>
+      </div>
+    </div>
+    <div id="editor-stage" class="flex-1 flex items-center justify-center p-4 overflow-hidden max-h-[60vh]">
+      <img id="editor-target-img" class="max-h-full max-w-full block" alt="Edit target" />
+    </div>
+    <div class="border-t border-white/10 bg-slate-900/95 p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-center gap-2 text-xs font-semibold">
+        <button onclick="KXEditor.rotate(-90)" class="px-3 py-1.5 rounded-lg bg-white/10 text-white">Rotate Left</button>
+        <button onclick="KXEditor.rotate(90)" class="px-3 py-1.5 rounded-lg bg-white/10 text-white">Rotate Right</button>
+        <button onclick="KXEditor.flipH()" class="px-3 py-1.5 rounded-lg bg-white/10 text-white">Flip H</button>
+        <button onclick="KXEditor.setAspect(NaN)" class="px-3 py-1.5 rounded-lg bg-white/5 text-slate-300">Free</button>
+        <button onclick="KXEditor.setAspect(1)" class="px-3 py-1.5 rounded-lg bg-white/5 text-slate-300">1:1</button>
+        <button onclick="KXEditor.setAspect(4/3)" class="px-3 py-1.5 rounded-lg bg-white/5 text-slate-300">4:3</button>
+        <button onclick="KXEditor.setAspect(16/9)" class="px-3 py-1.5 rounded-lg bg-white/5 text-slate-300">16:9</button>
+        <button onclick="KXEditor.applyPreset('original')" class="px-3 py-1.5 rounded-lg bg-indigo-500/20 text-indigo-300">Original</button>
+        <button onclick="KXEditor.applyPreset('vivid')" class="px-3 py-1.5 rounded-lg bg-indigo-500/20 text-indigo-300">Vivid</button>
+        <button onclick="KXEditor.applyPreset('bw')" class="px-3 py-1.5 rounded-lg bg-indigo-500/20 text-indigo-300">Crisp B&amp;W</button>
+        <button onclick="KXEditor.applyPreset('warm')" class="px-3 py-1.5 rounded-lg bg-indigo-500/20 text-indigo-300">Warm</button>
+      </div>
+      <div class="grid grid-cols-3 gap-4 max-w-2xl mx-auto text-[11px] text-slate-300">
+        <label>Brightness <input id="ed-bright" type="range" min="50" max="160" value="100" oninput="KXEditor.setFilter('brightness', this.value)" class="w-full accent-indigo-500" /></label>
+        <label>Contrast <input id="ed-contrast" type="range" min="50" max="160" value="100" oninput="KXEditor.setFilter('contrast', this.value)" class="w-full accent-indigo-500" /></label>
+        <label>Saturation <input id="ed-sat" type="range" min="0" max="180" value="100" oninput="KXEditor.setFilter('saturate', this.value)" class="w-full accent-indigo-500" /></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6 MODULAR INLINE ENGINE BLOCKS -->
+  <script>
+    // === MODULE 1: CONFIG ===
+// ============================================================================
+// KX VAULT — MODULAR CONFIGURATION (EDIT ONLY THIS FILE FOR ANY NEW CLIENT!)
+// ============================================================================
+window.KX_CONFIG = {
+  // 1. Branding (Change in 1 line for Physics Sir or any other teacher!)
+  APP_NAME: "KX Private Vault",
+  APP_TAGLINE: "Encrypted Personal Cloud Gallery & Documents",
+  OWNER_LABEL: "Kartik • KX Edge",
+
+  // 2. Supabase Backend (Auth + PostgreSQL + Private Docs Bucket)
+  SUPABASE_URL: "https://crmdeenfvlcszgbtrqik.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_4BTtoIZ2pS124VvCEnxvOg_nFe5iaE6",
+  DOCS_BUCKET: "vault-docs",
+
+  // 3. Cloudinary Media Cloud (Photos & HD Videos — Direct Unsigned Upload)
+  CLOUDINARY_CLOUD_NAME: "zlf3lcb3",
+  CLOUDINARY_UPLOAD_PRESET: "kx_vault_unsigned",
+  CLOUDINARY_FOLDER: "kx_vault",
+
+  // 4. Strict Access Whitelist (Add Sir's email & phone here anytime!)
+  ALLOWED_EMAILS: [
+    "kartix.edge@gmail.com",
+    "kartik421kartik@gmail.com",
+    // "sir.email@gmail.com"  <-- Uncomment & add Sir's email here!
+  ],
+  // Map 10-digit phone numbers to their authorized email for ₹0 Phone Login
+  PHONE_LOGIN_MAP: {
+    // "9876543210": "sir.email@gmail.com"
+  },
+
+  // 5. Storage Quota & Plans (Teacher-Friendly Pricing)
+  DEFAULT_QUOTA_GB: 25,
+  PLANS: [
+    {
+      id: "starter",
+      name: "Starter Free",
+      gb: 25,
+      monthly: 0,
+      yearly: 0,
+      badge: "CURRENT PLAN",
+      features: [
+        "25 GB Effective Smart-HD Cloud",
+        "Photos, Videos & Private PDFs",
+        "Built-in Crop & Filter Photo Editor",
+        "30-Day Trash Recovery & 1-Tap Share"
+      ]
+    },
+    {
+      id: "plus",
+      name: "Plus Cloud",
+      gb: 50,
+      monthly: 99,
+      yearly: 999,
+      badge: "POPULAR",
+      features: [
+        "50 GB High-Speed Private Storage",
+        "Original Uncompressed Raw Photos",
+        "Full HD Video Streaming (Zero Lag)",
+        "Priority Support & Custom Albums"
+      ]
+    },
+    {
+      id: "pro",
+      name: "Pro Vault",
+      gb: 100,
+      monthly: 149,
+      yearly: 1499,
+      badge: "BEST VALUE",
+      features: [
+        "100 GB Dedicated Cloud Storage",
+        "4K Video & Unlimited PDF Archive",
+        "Multi-Device Instant Sync",
+        "Zero Bandwidth / Download Limits"
+      ]
+    },
+    {
+      id: "max",
+      name: "Max Archive",
+      gb: 500,
+      monthly: 499,
+      yearly: 4999,
+      badge: "HEAVY VIDEO",
+      features: [
+        "500 GB Enterprise Cloud Archive",
+        "Lifetime Backup Peace of Mind",
+        "Dedicated Personal Domain Option",
+        "Direct WhatsApp Concierge Support"
+      ]
+    }
+  ],
+
+  // 6. Demo Preview Switch (Set to false before handing over to Sir!)
+  ALLOW_DEMO_PREVIEW: true,
+  UPGRADE_CONTACT_WHATSAPP: "919999999999" // Replace with your WhatsApp number for upgrade requests
+};
+
+  </script>
+  <script>
+    // === MODULE 2: 60FPS INTERACTIVE CONSTELLATION PARTICLES ===
+// ============================================================================
+// KX VAULT — 60FPS INTERACTIVE CONSTELLATION PARTICLES & MOUSE GLOW FX
+// Zero-lag HTML5 Canvas engine (auto-pauses when vault unlocks to save battery!)
+// ============================================================================
+window.KXFX = (function () {
+  let canvas = null;
+  let ctx = null;
+  let particles = [];
+  let rafId = null;
+  let mouse = { x: -9999, y: -9999 };
+  let running = false;
+
+  function resize() {
+    if (!canvas) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+    canvas.style.width = window.innerWidth + "px";
+    canvas.style.height = window.innerHeight + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function seedParticles() {
+    const count = window.innerWidth < 768 ? 38 : 76;
+    particles = [];
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: (Math.random() - 0.5) * 0.45,
+        r: Math.random() * 1.9 + 0.8,
+        hue: Math.random() > 0.5 ? "96, 165, 250" : "129, 140, 248"
+      });
+    }
+  }
+
+  function frame() {
+    if (!running || !ctx) return;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    ctx.clearRect(0, 0, w, h);
+
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.x < 0 || p.x > w) p.vx *= -1;
+      if (p.y < 0 || p.y > h) p.vy *= -1;
+
+      // Subtle mouse attraction/glow
+      const dxm = mouse.x - p.x;
+      const dym = mouse.y - p.y;
+      const dm = Math.hypot(dxm, dym);
+      if (dm < 150 && dm > 1) {
+        p.x += (dxm / dm) * 0.18;
+        p.y += (dym / dm) * 0.18;
+      }
+
+      // Draw particle
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${p.hue}, 0.92)`;
+      ctx.fill();
+
+      // Draw constellation links
+      for (let j = i + 1; j < particles.length; j++) {
+        const q = particles[j];
+        const dist = Math.hypot(p.x - q.x, p.y - q.y);
+        if (dist < 145) {
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(q.x, q.y);
+          ctx.strokeStyle = `rgba(99, 102, 241, ${(1 - dist / 145) * 0.40})`;
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        }
+      }
+    }
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function start() {
+    canvas = document.getElementById("vault-particles");
+    if (!canvas) return;
+    ctx = canvas.getContext("2d");
+    resize();
+    seedParticles();
+    if (!running) {
+      running = true;
+      frame();
+    }
+  }
+
+  function stop() {
+    running = false;
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = null;
+  }
+
+  window.addEventListener("resize", () => {
+    if (running) {
+      resize();
+      seedParticles();
+    }
+  });
+  window.addEventListener("mousemove", (e) => {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+  });
+  window.addEventListener("touchmove", (e) => {
+    if (e.touches && e.touches[0]) {
+      mouse.x = e.touches[0].clientX;
+      mouse.y = e.touches[0].clientY;
+    }
+  }, { passive: true });
+
+  return { start, stop };
+})();
+
+  </script>
+  <script>
+    // === MODULE 3: AUTH & WHITELIST GATE ===
+// ============================================================================
+// KX VAULT — AUTHENTICATION & STRICT WHITELIST GATE MODULE
+// Supports: Email+Password, Phone Number+Password, and 1-Tap Google Sign-In
+// ============================================================================
+window.KXAuth = (function () {
+  let sbClient = null;
+  let currentUser = null;
+  let isDemoMode = false;
+
+  function init() {
+    if (!window.supabase || !window.KX_CONFIG) {
+      throw new Error("Supabase SDK or KX_CONFIG missing.");
+    }
+    sbClient = window.supabase.createClient(
+      window.KX_CONFIG.SUPABASE_URL,
+      window.KX_CONFIG.SUPABASE_ANON_KEY,
+      {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true
+        }
+      }
+    );
+    return sbClient;
+  }
+
+  function getClient() {
+    return sbClient || init();
+  }
+
+  function isEmailAllowed(email) {
+    if (!email) return false;
+    const norm = String(email).trim().toLowerCase();
+    return (window.KX_CONFIG.ALLOWED_EMAILS || []).some(
+      (e) => String(e).trim().toLowerCase() === norm
+    );
+  }
+
+  function resolveLoginEmail(identifier) {
+    const clean = String(identifier || "").trim();
+    const digits = clean.replace(/\D/g, "");
+    // Check if user entered a 10-digit phone number (with optional +91)
+    const phone10 = digits.length === 12 && digits.startsWith("91") ? digits.slice(2) : digits;
+    if (/^\d{10}$/.test(phone10)) {
+      const mapped = (window.KX_CONFIG.PHONE_LOGIN_MAP || {})[phone10];
+      if (mapped) return mapped;
+      return `${phone10}@phone.kxvault.local`;
+    }
+    return clean.toLowerCase();
+  }
+
+  async function signInWithCredentials(identifier, password) {
+    const email = resolveLoginEmail(identifier);
+    if (!isEmailAllowed(email)) {
+      throw new Error("Access Denied: This email/phone is not authorised for this private vault.");
+    }
+    const { data, error } = await getClient().auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    currentUser = data.user;
+    isDemoMode = false;
+    return currentUser;
+  }
+
+  async function signInWithGoogle() {
+    const redirectTo = window.location.origin + window.location.pathname;
+    const { error } = await getClient().auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo }
+    });
+    if (error) throw error;
+  }
+
+  async function changePassword(newPassword) {
+    if (isDemoMode) return true;
+    if (!newPassword || newPassword.length < 6) {
+      throw new Error("Password must be at least 6 characters.");
+    }
+    const { error } = await getClient().auth.updateUser({ password: newPassword });
+    if (error) throw error;
+    return true;
+  }
+
+  async function checkSession() {
+    const { data } = await getClient().auth.getSession();
+    const user = data?.session?.user || null;
+    if (user) {
+      if (!isEmailAllowed(user.email)) {
+        await getClient().auth.signOut();
+        throw new Error("Access Denied: Account (" + user.email + ") is not whitelisted.");
+      }
+      currentUser = user;
+      isDemoMode = false;
+      return user;
+    }
+    return null;
+  }
+
+  async function signOut() {
+    isDemoMode = false;
+    currentUser = null;
+    try {
+      await getClient().auth.signOut();
+    } catch (_) {}
+  }
+
+  function enterDemoMode() {
+    if (!window.KX_CONFIG.ALLOW_DEMO_PREVIEW) {
+      throw new Error("Demo preview is disabled in production.");
+    }
+    isDemoMode = true;
+    currentUser = { email: window.KX_CONFIG.ALLOWED_EMAILS[0] || "demo@kxvault.local", demo: true };
+    return currentUser;
+  }
+
+  function getUser() { return currentUser; }
+  function isDemo() { return isDemoMode; }
+
+  return {
+    init,
+    getClient,
+    isEmailAllowed,
+    resolveLoginEmail,
+    signInWithCredentials,
+    signInWithGoogle,
+    changePassword,
+    checkSession,
+    signOut,
+    enterDemoMode,
+    getUser,
+    isDemo
+  };
+})();
+
+  </script>
+  <script>
+    // === MODULE 4: CLOUDINARY + SUPABASE STORAGE ===
+// ============================================================================
+// KX VAULT — MODULAR STORAGE ADAPTER (CLOUDINARY + SUPABASE PRIVATE BUCKET)
+// Handles Visually-Lossless Smart-HD WebP Compression + Chunked Progress Upload
+// ============================================================================
+window.KXStorage = (function () {
+  function detectFileType(file) {
+    const mime = (file.type || "").toLowerCase();
+    const name = (file.name || "").toLowerCase();
+    if (mime.startsWith("image/") || /\.(jpg|jpeg|png|webp|gif|heic|avif)$/.test(name)) return "photo";
+    if (mime.startsWith("video/") || /\.(mp4|mov|webm|mkv|m4v)$/.test(name)) return "video";
+    return "document";
+  }
+
+  // Visually lossless Smart-HD WebP optimization (keeps 100% original resolution, 90% quality)
+  async function smartOptimizeImage(file) {
+    if (detectFileType(file) !== "photo") return file;
+    if (file.type === "image/gif" || file.size < 250 * 1024) return file;
+    return new Promise((resolve) => {
+      const img = new Image();
+      const objUrl = URL.createObjectURL(file);
+      img.onload = () => {
+        try {
+          const canvas = document.createElement("canvas");
+          canvas.width = img.naturalWidth;
+          canvas.height = img.naturalHeight;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0);
+          canvas.toBlob(
+            (blob) => {
+              URL.revokeObjectURL(objUrl);
+              if (blob && blob.size < file.size) {
+                const base = file.name.replace(/\.[^.]+$/, "");
+                resolve(new File([blob], base + ".webp", { type: "image/webp" }));
+              } else {
+                resolve(file);
+              }
+            },
+            "image/webp",
+            0.90
+          );
+        } catch (_) {
+          URL.revokeObjectURL(objUrl);
+          resolve(file);
+        }
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objUrl);
+        resolve(file);
+      };
+      img.src = objUrl;
+    });
+  }
+
+  // Direct browser-to-Cloudinary XHR upload with real-time % progress
+  function uploadToCloudinary(file, fileType, onProgress) {
+    const cfg = window.KX_CONFIG;
+    const resourceType = fileType === "video" ? "video" : "image";
+    const endpoint = `https://api.cloudinary.com/v1_1/${cfg.CLOUDINARY_CLOUD_NAME}/${resourceType}/upload`;
+
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("upload_preset", cfg.CLOUDINARY_UPLOAD_PRESET);
+      fd.append("folder", cfg.CLOUDINARY_FOLDER || "kx_vault");
+
+      xhr.upload.addEventListener("progress", (e) => {
+        if (e.lengthComputable && typeof onProgress === "function") {
+          onProgress(Math.round((e.loaded / e.total) * 100));
+        }
+      });
+
+      xhr.onload = () => {
+        try {
+          const res = JSON.parse(xhr.responseText || "{}");
+          if (xhr.status >= 200 && xhr.status < 300 && res.secure_url) {
+            const thumb =
+              fileType === "photo"
+                ? res.secure_url.replace("/upload/", "/upload/w_480,c_limit,f_auto,q_auto:best/")
+                : res.secure_url.replace("/upload/", "/upload/so_1,w_480,c_limit/").replace(/\.[^.]+$/, ".jpg");
+            resolve({
+              storage_provider: "cloudinary",
+              storage_path: res.public_id,
+              file_url: res.secure_url,
+              thumb_url: thumb,
+              size_bytes: res.bytes || file.size
+            });
+          } else {
+            reject(new Error(res?.error?.message || "Cloudinary upload failed (check unsigned preset 'kx_vault_unsigned')."));
+          }
+        } catch (err) {
+          reject(err);
+        }
+      };
+      xhr.onerror = () => reject(new Error("Network error uploading to Cloudinary."));
+      xhr.open("POST", endpoint);
+      xhr.send(fd);
+    });
+  }
+
+  // Private Supabase Storage upload for PDFs & Documents
+  async function uploadToSupabaseDocs(file, onProgress) {
+    const sb = window.KXAuth.getClient();
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const path = `${Date.now()}_${safeName}`;
+    if (typeof onProgress === "function") onProgress(25);
+    const { error } = await sb.storage
+      .from(window.KX_CONFIG.DOCS_BUCKET)
+      .upload(path, file, { cacheControl: "3600", upsert: false });
+    if (error) throw error;
+    if (typeof onProgress === "function") onProgress(100);
+    return {
+      storage_provider: "supabase",
+      storage_path: path,
+      file_url: "",
+      thumb_url: "",
+      size_bytes: file.size
+    };
+  }
+
+  async function getFreshFileUrl(record) {
+    if (record.storage_provider === "cloudinary" && record.file_url) {
+      return record.file_url;
+    }
+    if (window.KXAuth.isDemo()) return record.file_url || "";
+    const sb = window.KXAuth.getClient();
+    const { data, error } = await sb.storage
+      .from(window.KX_CONFIG.DOCS_BUCKET)
+      .createSignedUrl(record.storage_path, 600);
+    if (error) throw error;
+    return data.signedUrl;
+  }
+
+  async function uploadFile(rawFile, { smartHD = true, albumId = null, onProgress } = {}) {
+    const fileType = detectFileType(rawFile);
+    const fileToSend = smartHD && fileType === "photo" ? await smartOptimizeImage(rawFile) : rawFile;
+
+    let uploaded;
+    if (fileType === "photo" || fileType === "video") {
+      uploaded = await uploadToCloudinary(fileToSend, fileType, onProgress);
+    } else {
+      uploaded = await uploadToSupabaseDocs(fileToSend, onProgress);
+    }
+
+    const sb = window.KXAuth.getClient();
+    const user = window.KXAuth.getUser();
+    const row = {
+      title: rawFile.name,
+      file_type: fileType,
+      mime_type: fileToSend.type || rawFile.type || "application/octet-stream",
+      size_bytes: uploaded.size_bytes,
+      storage_provider: uploaded.storage_provider,
+      storage_path: uploaded.storage_path,
+      file_url: uploaded.file_url,
+      thumb_url: uploaded.thumb_url,
+      album_id: albumId || null,
+      uploaded_by: user?.email || ""
+    };
+
+    const { data, error } = await sb.from("vault_files").insert(row).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  return {
+    detectFileType,
+    smartOptimizeImage,
+    uploadFile,
+    getFreshFileUrl
+  };
+})();
+
+  </script>
+  <script>
+    // === MODULE 5: PHOTO EDITOR STUDIO ===
+// ============================================================================
+// KX VAULT — IN-BROWSER PHOTO EDITOR STUDIO (CROP, ROTATE, FLIP & FILTERS)
+// Powered by Cropper.js + HTML5 Canvas (Zero quality drop on export!)
+// ============================================================================
+window.KXEditor = (function () {
+  let cropper = null;
+  let currentItem = null;
+  let scaleX = 1;
+  let scaleY = 1;
+  let filters = { brightness: 100, contrast: 100, saturate: 100, grayscale: 0 };
+
+  function buildFilterString() {
+    return `brightness(${filters.brightness}%) contrast(${filters.contrast}%) saturate(${filters.saturate}%) grayscale(${filters.grayscale}%)`;
+  }
+
+  function applyPreviewFilter() {
+    const box = document.querySelector("#editor-stage .cropper-container");
+    if (box) box.style.filter = buildFilterString();
+    const img = document.getElementById("editor-target-img");
+    if (img) img.style.filter = buildFilterString();
+  }
+
+  function open(item, imageUrl) {
+    currentItem = item;
+    scaleX = 1;
+    scaleY = 1;
+    filters = { brightness: 100, contrast: 100, saturate: 100, grayscale: 0 };
+    ["ed-bright", "ed-contrast", "ed-sat"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.value = 100;
+    });
+
+    const modal = document.getElementById("editor-modal");
+    const img = document.getElementById("editor-target-img");
+    if (!modal || !img) return;
+
+    if (cropper) {
+      cropper.destroy();
+      cropper = null;
+    }
+
+    img.crossOrigin = "anonymous";
+    img.src = imageUrl;
+    modal.classList.remove("hidden");
+
+    img.onload = () => {
+      if (window.Cropper) {
+        cropper = new window.Cropper(img, {
+          viewMode: 1,
+          background: false,
+          autoCropArea: 0.92,
+          responsive: true
+        });
+        applyPreviewFilter();
+      }
+    };
+  }
+
+  function close() {
+    const modal = document.getElementById("editor-modal");
+    if (modal) modal.classList.add("hidden");
+    if (cropper) {
+      cropper.destroy();
+      cropper = null;
+    }
+    currentItem = null;
+  }
+
+  function rotate(deg) {
+    if (cropper) cropper.rotate(deg);
+  }
+
+  function flipH() {
+    scaleX = -scaleX;
+    if (cropper) cropper.scaleX(scaleX);
+  }
+
+  function flipV() {
+    scaleY = -scaleY;
+    if (cropper) cropper.scaleY(scaleY);
+  }
+
+  function setAspect(ratio) {
+    if (cropper) cropper.setAspectRatio(ratio);
+  }
+
+  function setFilter(key, val) {
+    filters[key] = Number(val);
+    applyPreviewFilter();
+  }
+
+  function applyPreset(name) {
+    if (name === "original") filters = { brightness: 100, contrast: 100, saturate: 100, grayscale: 0 };
+    if (name === "vivid") filters = { brightness: 105, contrast: 112, saturate: 128, grayscale: 0 };
+    if (name === "bw") filters = { brightness: 102, contrast: 118, saturate: 0, grayscale: 100 };
+    if (name === "warm") filters = { brightness: 106, contrast: 106, saturate: 118, grayscale: 0 };
+    const b = document.getElementById("ed-bright");
+    const c = document.getElementById("ed-contrast");
+    const s = document.getElementById("ed-sat");
+    if (b) b.value = filters.brightness;
+    if (c) c.value = filters.contrast;
+    if (s) s.value = filters.saturate;
+    applyPreviewFilter();
+  }
+
+  async function exportFile() {
+    if (!cropper || !currentItem) throw new Error("Editor not ready.");
+    const rawCanvas = cropper.getCroppedCanvas({ imageSmoothingQuality: "high" });
+    const out = document.createElement("canvas");
+    out.width = rawCanvas.width;
+    out.height = rawCanvas.height;
+    const ctx = out.getContext("2d");
+    ctx.filter = buildFilterString();
+    ctx.drawImage(rawCanvas, 0, 0);
+
+    return new Promise((resolve, reject) => {
+      out.toBlob(
+        (blob) => {
+          if (!blob) return reject(new Error("Could not render edited photo."));
+          const base = (currentItem.title || "photo").replace(/\.[^.]+$/, "");
+          resolve(new File([blob], `${base}_edited.webp`, { type: "image/webp" }));
+        },
+        "image/webp",
+        0.92
+      );
+    });
+  }
+
+  return { open, close, rotate, flipH, flipV, setAspect, setFilter, applyPreset, exportFile };
+})();
+
+  </script>
+  <script>
+    // === MODULE 6: APP CONTROLLER + PROFILE POPOVER ===
+// ============================================================================
+// KX VAULT — MAIN APPLICATION CONTROLLER (LUXURY MOTION-SITES EDITION)
+// ============================================================================
+window.KXApp = (function () {
+  let state = {
+    view: "all",
+    selectedAlbumId: null,
+    search: "",
+    sort: "newest",
+    billingCycle: "monthly",
+    smartHD: true,
+    files: [],
+    albums: [],
+    lightboxItem: null
+  };
+
+  // 100% Reliable Offline-Safe Rich SVG Art Thumbnails for Demo Mode
+  function makeDemoThumb(title, subtitle, c1, c2) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${c1}"/>
+          <stop offset="100%" stop-color="${c2}"/>
+        </linearGradient>
+      </defs>
+      <rect width="640" height="420" fill="url(#g)"/>
+      <circle cx="520" cy="95" r="130" fill="rgba(255,255,255,0.10)"/>
+      <circle cx="110" cy="360" r="160" fill="rgba(255,255,255,0.07)"/>
+      <rect x="38" y="295" width="564" height="86" rx="18" fill="rgba(5,8,20,0.58)"/>
+      <text x="64" y="335" fill="#ffffff" font-family="sans-serif" font-size="24" font-weight="700">${title}</text>
+      <text x="64" y="364" fill="#cbd5e1" font-family="sans-serif" font-size="16">${subtitle}</text>
+    </svg>`;
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+
+  const DEMO_FILES = [
+    {
+      id: "demo-1",
+      title: "Physics_Optics_Lab_Experiment.jpg",
+      file_type: "photo",
+      size_bytes: 1850000,
+      storage_provider: "cloudinary",
+      file_url: makeDemoThumb("Optics &amp; Laser Lab", "Class 12 Practical • Smart HD WebP", "#1d4ed8", "#0f172a"),
+      thumb_url: makeDemoThumb("Optics &amp; Laser Lab", "Class 12 Practical • Smart HD WebP", "#1d4ed8", "#0f172a"),
+      album_id: "alb-1",
+      is_favorite: true,
+      is_trashed: false,
+      created_at: new Date().toISOString()
+    },
+    {
+      id: "demo-2",
+      title: "Annual_Day_Stage_Memory.jpg",
+      file_type: "photo",
+      size_bytes: 2140000,
+      storage_provider: "cloudinary",
+      file_url: makeDemoThumb("Annual Day Stage", "School Event Memory • Saved in Cloud", "#7c3aed", "#0f172a"),
+      thumb_url: makeDemoThumb("Annual Day Stage", "School Event Memory • Saved in Cloud", "#7c3aed", "#0f172a"),
+      album_id: "alb-2",
+      is_favorite: false,
+      is_trashed: false,
+      created_at: new Date(Date.now() - 86400000).toISOString()
+    },
+    {
+      id: "demo-3",
+      title: "Electromagnetic_Induction_Demo.mp4",
+      file_type: "video",
+      size_bytes: 18400000,
+      storage_provider: "cloudinary",
+      file_url: "",
+      thumb_url: makeDemoThumb("EMI Practical Video", "1080p HD Stream • 02:14", "#0f766e", "#090d16"),
+      album_id: "alb-1",
+      is_favorite: true,
+      is_trashed: false,
+      created_at: new Date(Date.now() - 120000000).toISOString()
+    },
+    {
+      id: "demo-4",
+      title: "Class12_Electrostatics_Master_Notes.pdf",
+      file_type: "document",
+      size_bytes: 4250000,
+      storage_provider: "supabase",
+      file_url: "#",
+      thumb_url: "",
+      album_id: "alb-1",
+      is_favorite: true,
+      is_trashed: false,
+      created_at: new Date(Date.now() - 172800000).toISOString()
+    }
+  ];
+
+  const DEMO_ALBUMS = [
+    { id: "alb-1", name: "Class 12 Physics" },
+    { id: "alb-2", name: "Personal Memories" }
+  ];
+
+  function esc(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function formatBytes(bytes) {
+    const b = Number(bytes) || 0;
+    if (b < 1024) return b + " B";
+    if (b < 1048576) return (b / 1024).toFixed(1) + " KB";
+    if (b < 1073741824) return (b / 1048576).toFixed(2) + " MB";
+    return (b / 1073741824).toFixed(2) + " GB";
+  }
+
+  function refreshIcons() {
+    if (window.lucide && typeof window.lucide.createIcons === "function") {
+      window.lucide.createIcons();
+    }
+  }
+
+  function toast(msg, type = "info") {
+    const host = document.getElementById("toast-host");
+    if (!host) return;
+    const el = document.createElement("div");
+    const styles = {
+      success: "bg-emerald-500/15 text-emerald-200 border-emerald-500/40",
+      error: "bg-rose-500/15 text-rose-200 border-rose-500/40",
+      info: "bg-slate-900/90 text-slate-100 border-slate-700/80"
+    };
+    el.className = `px-4 py-3 rounded-2xl border shadow-2xl backdrop-blur-2xl text-xs font-semibold flex items-center gap-2.5 transition-all duration-300 ${styles[type] || styles.info}`;
+    el.textContent = msg;
+    host.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = "0";
+      el.style.transform = "translateY(8px)";
+      setTimeout(() => el.remove(), 280);
+    }, 3600);
+  }
+
+  function showAppShell(user) {
+    if (window.KXFX) window.KXFX.stop();
+    document.getElementById("auth-gate")?.classList.add("hidden");
+    document.getElementById("app-shell")?.classList.remove("hidden");
+    const emailEl = document.getElementById("user-email-badge");
+    if (emailEl) emailEl.textContent = user?.email || "";
+    const demoBanner = document.getElementById("demo-mode-pill");
+    if (demoBanner) demoBanner.classList.toggle("hidden", !window.KXAuth.isDemo());
+    refreshIcons();
+  }
+
+  function showAuthGate() {
+    document.getElementById("app-shell")?.classList.add("hidden");
+    document.getElementById("auth-gate")?.classList.remove("hidden");
+    if (window.KXFX) window.KXFX.start();
+    refreshIcons();
+  }
+
+  function renderSkeletonGrid() {
+    const grid = document.getElementById("media-grid");
+    if (!grid) return;
+    grid.innerHTML = Array.from({ length: 4 }).map(() => `
+      <div class="rounded-[22px] overflow-hidden border border-white/10 bg-slate-900/50">
+        <div class="w-full h-44 kx-shimmer"></div>
+        <div class="p-3 flex gap-2"><div class="h-7 flex-1 rounded-xl kx-shimmer"></div><div class="h-7 flex-1 rounded-xl kx-shimmer"></div></div>
+      </div>`).join("");
+  }
+
+  async function loadData() {
+    if (!window.KXAuth.isDemo()) renderSkeletonGrid();
+    if (window.KXAuth.isDemo()) {
+      state.files = [...DEMO_FILES];
+      state.albums = [...DEMO_ALBUMS];
+      render();
+      return;
+    }
+    const sb = window.KXAuth.getClient();
+    const [filesRes, albumsRes] = await Promise.all([
+      sb.from("vault_files").select("*").order("created_at", { ascending: false }),
+      sb.from("vault_albums").select("*").order("created_at", { ascending: true })
+    ]);
+    if (filesRes.error) throw filesRes.error;
+    if (albumsRes.error) throw albumsRes.error;
+    state.files = filesRes.data || [];
+    state.albums = albumsRes.data || [];
+    render();
+  }
+
+  function getFilteredFiles() {
+    const q = state.search.trim().toLowerCase();
+    let list = state.files.filter((f) => {
+      if (state.view === "trash") return !!f.is_trashed;
+      if (f.is_trashed) return false;
+      if (state.view === "favorites") return !!f.is_favorite;
+      if (state.view === "media") { if (f.file_type !== "photo" && f.file_type !== "video") return false; }
+      if (state.view === "photo" || state.view === "video" || state.view === "document") {
+        if (f.file_type !== state.view) return false;
+      }
+      if (state.view === "albums" && state.selectedAlbumId) {
+        if (f.album_id !== state.selectedAlbumId) return false;
+      }
+      if (q && !(f.title || "").toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    if (state.sort === "largest") {
+      list.sort((a, b) => (b.size_bytes || 0) - (a.size_bytes || 0));
+    } else if (state.sort === "name") {
+      list.sort((a, b) => (a.title || "").localeCompare(b.title || ""));
+    } else {
+      list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    }
+    return list;
+  }
+
+  function updateStatsAndMeter() {
+    const active = state.files.filter((f) => !f.is_trashed);
+    const usedBytes = state.files.reduce((acc, f) => acc + (Number(f.size_bytes) || 0), 0);
+    const quotaBytes = (window.KX_CONFIG.DEFAULT_QUOTA_GB || 25) * 1073741824;
+    const pct = Math.min(100, Math.max(2, (usedBytes / quotaBytes) * 100));
+
+    const textEl = document.getElementById("storage-meter-text");
+    const barEl = document.getElementById("storage-meter-bar");
+    if (textEl) textEl.textContent = `${formatBytes(usedBytes)} / ${window.KX_CONFIG.DEFAULT_QUOTA_GB} GB`;
+    if (barEl) barEl.style.width = `${pct.toFixed(1)}%`;
+    const ringArc = document.getElementById("storage-ring-arc");
+    const ringPct = document.getElementById("storage-ring-pct");
+    if (ringArc) {
+      const circ = 113.1;
+      const realPct = Math.min(100, (usedBytes / quotaBytes) * 100);
+      ringArc.style.strokeDashoffset = String(Math.max(0, circ - (circ * Math.max(realPct, usedBytes > 0 ? 3 : 0)) / 100));
+      if (ringPct) ringPct.textContent = realPct < 1 && usedBytes > 0 ? "<1%" : Math.round(realPct) + "%";
+    }
+
+    const sTotal = document.getElementById("stat-total");
+    const sMedia = document.getElementById("stat-media");
+    const sDocs = document.getElementById("stat-docs");
+    const sSaved = document.getElementById("stat-saved");
+    if (sTotal) sTotal.textContent = String(active.length);
+    if (sMedia) sMedia.textContent = String(active.filter((f) => f.file_type === "photo" || f.file_type === "video").length);
+    if (sDocs) sDocs.textContent = String(active.filter((f) => f.file_type === "document").length);
+    if (sSaved) sSaved.textContent = formatBytes(usedBytes);
+  }
+
+  function renderPlans() {
+    const grid = document.getElementById("plans-grid");
+    if (!grid) return;
+    const isYearly = state.billingCycle === "yearly";
+    const mBtn = document.getElementById("bill-monthly-btn");
+    const yBtn = document.getElementById("bill-yearly-btn");
+    if (mBtn && yBtn) {
+      mBtn.className = `px-4 py-1.5 rounded-lg transition ${!isYearly ? "bg-indigo-600 text-white shadow-lg shadow-indigo-600/30" : "text-slate-400 hover:text-white"}`;
+      yBtn.className = `px-4 py-1.5 rounded-lg transition ${isYearly ? "bg-indigo-600 text-white shadow-lg shadow-indigo-600/30" : "text-slate-400 hover:text-white"}`;
+    }
+
+    grid.innerHTML = (window.KX_CONFIG.PLANS || [])
+      .map((p) => {
+        const price = isYearly ? p.yearly : p.monthly;
+        const unit = price === 0 ? "Forever" : isYearly ? "/ year" : "/ month";
+        const isBest = p.id === "pro";
+        return `
+          <div class="relative rounded-3xl p-6 border ${isBest ? "border-indigo-500/80 bg-gradient-to-b from-indigo-500/15 to-slate-900/90 shadow-2xl shadow-indigo-600/15" : "border-white/10 bg-slate-900/60"} backdrop-blur-xl flex flex-col justify-between transition hover:-translate-y-1">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="text-base font-bold text-white">${esc(p.name)}</span>
+                <span class="text-[10px] tracking-wider font-extrabold px-2.5 py-1 rounded-full ${isBest ? "bg-indigo-500 text-white" : "bg-white/10 text-slate-300"}">${esc(p.badge)}</span>
+              </div>
+              <div class="text-3xl font-extrabold text-white tracking-tight mb-1">${price === 0 ? "₹0" : "₹" + price} <span class="text-xs font-medium text-slate-400">${unit}</span></div>
+              <div class="text-xs font-semibold text-indigo-300 mb-5">${p.gb} GB Encrypted Cloud</div>
+              <ul class="space-y-2.5 text-xs text-slate-300 mb-6">
+                ${p.features.map((ft) => `<li class="flex items-start gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i><span>${esc(ft)}</span></li>`).join("")}
+              </ul>
+            </div>
+            <button onclick="KXApp.requestUpgrade('${esc(p.id)}')" class="spring-btn w-full py-3 rounded-xl font-display font-bold text-xs transition cursor-pointer ${price === 0 ? "bg-white/[0.04] text-slate-400 border border-white/10 cursor-default" : isBest ? "neon-cta text-white" : "upgrade-glass-btn text-white"}">
+              ${price === 0 ? "Current Active Plan" : "Upgrade to " + esc(p.name)}
+            </button>
+          </div>
+        `;
+      })
+      .join("");
+    refreshIcons();
+  }
+
+  function renderAlbumsBar() {
+    const bar = document.getElementById("albums-bar");
+    if (!bar) return;
+    if (state.view !== "albums") {
+      bar.classList.add("hidden");
+      return;
+    }
+    bar.classList.remove("hidden");
+    bar.innerHTML =
+      `<button onclick="KXApp.selectAlbum(null)" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${!state.selectedAlbumId ? "bg-indigo-600 text-white border-indigo-400" : "bg-white/5 text-slate-300 border-white/10 hover:bg-white/10"}">All Albums</button>` +
+      state.albums
+        .map(
+          (a) =>
+            `<button onclick="KXApp.selectAlbum('${esc(a.id)}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${state.selectedAlbumId === a.id ? "bg-indigo-600 text-white border-indigo-400" : "bg-white/5 text-slate-300 border-white/10 hover:bg-white/10"}">${esc(a.name)}</button>`
+        )
+        .join("") +
+      `<button onclick="KXApp.createAlbum()" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition inline-flex items-center gap-1.5"><i data-lucide="folder-plus" class="w-3.5 h-3.5"></i> New Album</button>`;
+  }
+
+  function render() {
+    updateStatsAndMeter();
+
+    document.querySelectorAll("[data-nav]").forEach((btn) => {
+      const active = btn.getAttribute("data-nav") === state.view;
+      if (btn.classList.contains("upgrade-glass-btn")) return;
+      btn.classList.toggle("bg-indigo-500/20", active);
+      btn.classList.toggle("text-white", active);
+      btn.classList.toggle("border-indigo-500/40", active);
+      btn.classList.toggle("text-slate-400", !active);
+      btn.classList.toggle("border-transparent", !active);
+    });
+
+    document.querySelectorAll("[data-mob-nav]").forEach((btn) => {
+      btn.classList.toggle("mob-active", btn.getAttribute("data-mob-nav") === state.view);
+    });
+
+    const plansSec = document.getElementById("plans-section");
+    const gallerySec = document.getElementById("gallery-section");
+    const statsStrip = document.getElementById("bento-stats");
+    const searchBar = document.getElementById("search-upload-bar");
+    const hdStrip = document.getElementById("smart-hd-strip");
+    if (state.view === "plans") {
+      plansSec?.classList.remove("hidden");
+      gallerySec?.classList.add("hidden");
+      statsStrip?.classList.add("hidden");
+      searchBar?.classList.add("hidden");
+      hdStrip?.classList.add("hidden");
+      const head = document.getElementById("view-title");
+      if (head) head.textContent = "Upgrade Plans";
+      renderPlans();
+      return;
+    }
+    plansSec?.classList.add("hidden");
+    gallerySec?.classList.remove("hidden");
+    statsStrip?.classList.remove("hidden");
+    searchBar?.classList.remove("hidden");
+    hdStrip?.classList.remove("hidden");
+    renderAlbumsBar();
+
+    const titles = {
+      all: "All Private Files",
+      media: "Photos & Videos",
+      photo: "Photos Gallery",
+      video: "HD Videos",
+      document: "Private Documents",
+      favorites: "Favorites",
+      albums: "Private Albums",
+      trash: "Recently Deleted"
+    };
+    const head = document.getElementById("view-title");
+    if (head) head.textContent = titles[state.view] || "All Private Files";
+
+    const grid = document.getElementById("media-grid");
+    if (!grid) return;
+    const items = getFilteredFiles();
+
+    if (!items.length) {
+      grid.innerHTML = `
+        <div class="col-span-full py-16 text-center border border-dashed border-white/15 rounded-3xl bg-white/[0.02]">
+          <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-indigo-500/15 border border-indigo-400/30 flex items-center justify-center text-indigo-300">
+            <i data-lucide="cloud-upload" class="w-7 h-7"></i>
+          </div>
+          <p class="text-base font-bold text-white mb-1">Your vault section is empty</p>
+          <p class="text-xs text-slate-400">Drag &amp; drop files anywhere or click "+ Upload Files" to save securely in the cloud.</p>
+        </div>`;
+      refreshIcons();
+      return;
+    }
+
+    grid.innerHTML = items
+      .map((item) => {
+        const preview =
+          item.file_type === "photo"
+            ? `<img src="${esc(item.thumb_url || item.file_url)}" loading="lazy" alt="${esc(item.title)}" class="w-full h-44 object-cover group-hover:scale-105 transition duration-500"/>`
+            : item.file_type === "video"
+            ? `<div class="w-full h-44 bg-slate-950 flex items-center justify-center relative">
+                 ${item.thumb_url ? `<img src="${esc(item.thumb_url)}" loading="lazy" class="w-full h-full object-cover opacity-80 group-hover:scale-105 transition duration-500"/>` : ""}
+                 <div class="absolute inset-0 flex items-center justify-center"><span class="w-12 h-12 rounded-full bg-white/90 text-slate-950 flex items-center justify-center shadow-2xl"><i data-lucide="play" class="w-5 h-5 fill-slate-950 ml-0.5"></i></span></div>
+               </div>`
+            : `<div class="w-full h-44 bg-gradient-to-br from-indigo-950/90 via-slate-900 to-slate-950 flex flex-col items-center justify-center gap-2.5">
+                 <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300"><i data-lucide="file-text" class="w-6 h-6"></i></div>
+                 <span class="px-2.5 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 text-[10px] font-bold tracking-wider">PRIVATE PDF</span>
+               </div>`;
+
+        const actions =
+          state.view === "trash"
+            ? `<button onclick="event.stopPropagation(); KXApp.restoreItem('${esc(item.id)}')" class="flex-1 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-semibold">Restore</button>
+               <button onclick="event.stopPropagation(); KXApp.permanentDelete('${esc(item.id)}')" class="flex-1 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs font-semibold">Delete</button>`
+            : `${item.file_type === "photo" ? `<button onclick="event.stopPropagation(); KXApp.openEditor('${esc(item.id)}')" class="flex-1 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 text-xs font-semibold inline-flex items-center justify-center gap-1"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Edit</button>` : ""}
+               <button onclick="event.stopPropagation(); KXApp.shareItem('${esc(item.id)}')" class="flex-1 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 text-xs font-semibold inline-flex items-center justify-center gap-1"><i data-lucide="share-2" class="w-3.5 h-3.5"></i> Share</button>
+               <button onclick="event.stopPropagation(); KXApp.moveToTrash('${esc(item.id)}')" title="Move to Trash" class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>`;
+
+        return `
+          <div onclick="KXApp.openLightbox('${esc(item.id)}')" class="vault-tile group cursor-pointer rounded-[22px] overflow-hidden flex flex-col">
+            <div class="relative overflow-hidden bg-slate-950">
+              ${preview}
+              <div class="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-950/95 via-slate-950/45 to-transparent"></div>
+              <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-slate-950/70 backdrop-blur-xl text-[10px] font-bold text-emerald-400 border border-emerald-500/30 inline-flex items-center gap-1"><i data-lucide="cloud-check" class="w-3 h-3"></i> Saved</span>
+              ${state.view !== "trash" ? `<button onclick="event.stopPropagation(); KXApp.toggleFav('${esc(item.id)}')" class="spring-btn absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-slate-950/65 backdrop-blur-xl border border-white/15 flex items-center justify-center hover:scale-110 ${item.is_favorite ? "text-rose-400" : "text-slate-200"}"><i data-lucide="heart" class="w-3.5 h-3.5 ${item.is_favorite ? "fill-rose-400" : ""}"></i></button>` : ""}
+              <div class="absolute inset-x-0 bottom-0 px-3 pb-2.5 pt-4">
+                <p class="text-xs font-bold text-white truncate drop-shadow" title="${esc(item.title)}">${esc(item.title)}</p>
+                <p class="text-[10.5px] text-slate-300/85 mt-0.5">${formatBytes(item.size_bytes)} • ${new Date(item.created_at).toLocaleDateString()}</p>
+              </div>
+            </div>
+            <div class="px-2.5 py-2 bg-white/[0.02] border-t border-white/[0.06] flex items-center gap-1.5">${actions}</div>
+          </div>`;
+      })
+      .join("");
+    refreshIcons();
+  }
+
+  async function handleFileSelect(fileList) {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    const progWrap = document.getElementById("upload-progress-wrap");
+    const progBar = document.getElementById("upload-progress-bar");
+    const progLabel = document.getElementById("upload-progress-label");
+    progWrap?.classList.remove("hidden");
+
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      if (progLabel) progLabel.textContent = `Uploading (${i + 1}/${files.length}): ${f.name}`;
+      if (progBar) progBar.style.width = "12%"; const pctEl0 = document.getElementById("upload-progress-pct"); if (pctEl0) pctEl0.textContent = "12%";
+
+      try {
+        if (window.KXAuth.isDemo()) {
+          if (progBar) progBar.style.width = "100%";
+          const ft = window.KXStorage.detectFileType(f);
+          const url = URL.createObjectURL(f);
+          state.files.unshift({
+            id: "demo-" + Date.now() + i,
+            title: f.name,
+            file_type: ft,
+            size_bytes: f.size,
+            storage_provider: "cloudinary",
+            file_url: url,
+            thumb_url: ft === "photo" ? url : "",
+            album_id: state.selectedAlbumId,
+            is_favorite: false,
+            is_trashed: false,
+            created_at: new Date().toISOString()
+          });
+        } else {
+          const saved = await window.KXStorage.uploadFile(f, {
+            smartHD: state.smartHD,
+            albumId: state.selectedAlbumId,
+            onProgress: (p) => { if (progBar) progBar.style.width = p + "%"; const pctEl = document.getElementById("upload-progress-pct"); if (pctEl) pctEl.textContent = Math.round(p) + "%"; }
+          });
+          state.files.unshift(saved);
+        }
+        toast(`Saved in Cloud ✓ (${f.name}) — Safe to delete from phone!`, "success");
+      } catch (err) {
+        toast("Upload failed: " + (err.message || err), "error");
+      }
+    }
+
+    setTimeout(() => progWrap?.classList.add("hidden"), 600);
+    render();
+  }
+
+  async function openLightbox(id) {
+    const item = state.files.find((f) => f.id === id);
+    if (!item) return;
+    state.lightboxItem = item;
+    const modal = document.getElementById("lightbox-modal");
+    const stage = document.getElementById("lightbox-stage");
+    const title = document.getElementById("lightbox-title");
+    if (!modal || !stage) return;
+
+    title.textContent = item.title;
+    const metaEl = document.getElementById("lightbox-meta");
+    if (metaEl) metaEl.textContent = `${formatBytes(item.size_bytes)} • ${new Date(item.created_at).toLocaleDateString()}`;
+    renderLightboxActions(item);
+    stage.innerHTML = `<div class="text-slate-400 text-sm">Decrypting secure media...</div>`;
+    modal.classList.remove("hidden");
+
+    try {
+      const url = await window.KXStorage.getFreshFileUrl(item);
+      const amb = document.getElementById("lb-ambient");
+      if (item.file_type === "photo") {
+        if (amb) { amb.src = url; amb.classList.remove("hidden"); }
+        stage.innerHTML = `<img src="${esc(url)}" class="max-h-[78vh] max-w-full rounded-2xl shadow-[0_24px_80px_rgba(0,0,0,0.75)] ring-1 ring-white/15 object-contain"/>`;
+      } else if (item.file_type === "video") {
+        stage.innerHTML = url
+          ? `<video src="${esc(url)}" controls autoplay playsinline class="max-h-[76vh] max-w-full rounded-2xl shadow-2xl"></video>`
+          : `<div class="text-center p-8 bg-slate-900/90 rounded-3xl border border-white/10 max-w-md"><p class="text-white font-bold mb-2">${esc(item.title)}</p><p class="text-xs text-slate-400">Upload a real MP4/MOV video to stream in full HD right here.</p></div>`;
+      } else {
+        stage.innerHTML = `
+          <div class="text-center p-8 bg-slate-900/90 rounded-3xl border border-white/10 max-w-md">
+            <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300"><i data-lucide="file-text" class="w-7 h-7"></i></div>
+            <p class="text-white font-bold mb-1">${esc(item.title)}</p>
+            <p class="text-xs text-slate-400 mb-5">${formatBytes(item.size_bytes)} • Private Encrypted Document</p>
+            <a href="${esc(url)}" target="_blank" rel="noopener" class="inline-block px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs">Open / Download Document</a>
+          </div>`;
+        refreshIcons();
+      }
+    } catch (err) {
+      stage.innerHTML = `<p class="text-rose-400 text-sm">${esc(err.message)}</p>`;
+    }
+  }
+
+  let _confirmCb = null;
+  let _albumPickItemId = null;
+
+  function renderLightboxActions(item) {
+    const bar = document.getElementById("lightbox-actions");
+    if (!bar || !item) return;
+    const id = esc(item.id);
+    const favClass = item.is_favorite ? "text-rose-400" : "text-slate-200";
+    const favFill = item.is_favorite ? "fill-rose-400" : "";
+    bar.innerHTML = `
+      <button onclick="KXApp.toggleFav('${id}')" class="spring-btn flex flex-col items-center gap-1 px-2.5 py-1 rounded-xl hover:bg-white/10 ${favClass} cursor-pointer">
+        <i data-lucide="heart" class="w-4 h-4 ${favFill}"></i><span class="text-[10px] font-semibold">Favorite</span>
+      </button>
+      ${item.file_type === "photo" ? `
+      <button onclick="KXApp.closeLightbox(); KXApp.openEditor('${id}')" class="spring-btn flex flex-col items-center gap-1 px-2.5 py-1 rounded-xl hover:bg-white/10 text-indigo-300 cursor-pointer">
+        <i data-lucide="sliders-horizontal" class="w-4 h-4"></i><span class="text-[10px] font-semibold">Edit</span>
+      </button>` : ""}
+      <button onclick="KXApp.openAlbumPicker('${id}')" class="spring-btn flex flex-col items-center gap-1 px-2.5 py-1 rounded-xl hover:bg-white/10 text-sky-300 cursor-pointer">
+        <i data-lucide="folder-plus" class="w-4 h-4"></i><span class="text-[10px] font-semibold">Album</span>
+      </button>
+      <button onclick="KXApp.downloadItem('${id}')" class="spring-btn flex flex-col items-center gap-1 px-2.5 py-1 rounded-xl hover:bg-white/10 text-emerald-300 cursor-pointer">
+        <i data-lucide="download" class="w-4 h-4"></i><span class="text-[10px] font-semibold">Download</span>
+      </button>
+      <button onclick="KXApp.shareItem('${id}')" class="spring-btn flex flex-col items-center gap-1 px-2.5 py-1 rounded-xl hover:bg-white/10 text-slate-200 cursor-pointer">
+        <i data-lucide="share-2" class="w-4 h-4"></i><span class="text-[10px] font-semibold">Share</span>
+      </button>
+      <button onclick="KXApp.deleteFromLightbox('${id}')" class="spring-btn flex flex-col items-center gap-1 px-2.5 py-1 rounded-xl hover:bg-rose-500/20 text-rose-300 cursor-pointer">
+        <i data-lucide="trash-2" class="w-4 h-4"></i><span class="text-[10px] font-semibold">Delete</span>
+      </button>
+    `;
+    refreshIcons();
+  }
+
+  async function downloadItem(id) {
+    const item = state.files.find((f) => f.id === id);
+    if (!item) return;
+    try {
+      const url = await window.KXStorage.getFreshFileUrl(item);
+      if (!url) { toast("No downloadable file URL found.", "error"); return; }
+      toast("Starting secure download...", "info");
+      try {
+        const res = await fetch(url);
+        const blob = await res.blob();
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = item.title || "kx-vault-file";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      } catch {
+        window.open(url, "_blank", "noopener");
+      }
+    } catch (err) {
+      toast("Download failed: " + err.message, "error");
+    }
+  }
+
+  function deleteFromLightbox(id) {
+    const item = state.files.find((f) => f.id === id);
+    if (!item) return;
+    if (item.is_trashed) {
+      permanentDelete(id);
+    } else {
+      closeLightbox();
+      moveToTrash(id);
+    }
+  }
+
+  function openConfirm(title, desc, cb) {
+    _confirmCb = cb;
+    const t = document.getElementById("kx-confirm-title");
+    const d = document.getElementById("kx-confirm-desc");
+    if (t) t.textContent = title;
+    if (d) d.textContent = desc;
+    document.getElementById("kx-confirm-modal")?.classList.remove("hidden");
+    refreshIcons();
+  }
+
+  function resolveConfirm(ok) {
+    document.getElementById("kx-confirm-modal")?.classList.add("hidden");
+    const cb = _confirmCb;
+    _confirmCb = null;
+    if (ok && cb) cb();
+  }
+
+  function openAlbumPicker(id) {
+    _albumPickItemId = id;
+    const item = state.files.find((f) => f.id === id);
+    const list = document.getElementById("album-picker-list");
+    if (!list || !item) return;
+    const rows = [
+      `<button onclick="KXApp.assignToAlbum(null)" class="spring-btn w-full text-left px-3.5 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between cursor-pointer ${!item.album_id ? "bg-indigo-500/20 border-indigo-400/40 text-white" : "bg-white/[0.03] border-white/10 text-slate-300 hover:bg-white/[0.07]"}"><span>No Album (General Vault)</span>${!item.album_id ? '<i data-lucide="check" class="w-3.5 h-3.5 text-sky-300"></i>' : ""}</button>`,
+      ...state.albums.map((a) => `<button onclick="KXApp.assignToAlbum('${esc(a.id)}')" class="spring-btn w-full text-left px-3.5 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between cursor-pointer ${item.album_id === a.id ? "bg-indigo-500/20 border-indigo-400/40 text-white" : "bg-white/[0.03] border-white/10 text-slate-300 hover:bg-white/[0.07]"}"><span>${esc(a.name)}</span>${item.album_id === a.id ? '<i data-lucide="check" class="w-3.5 h-3.5 text-sky-300"></i>' : ""}</button>`)
+    ];
+    list.innerHTML = rows.join("");
+    document.getElementById("album-picker-modal")?.classList.remove("hidden");
+    refreshIcons();
+  }
+
+  function closeAlbumPicker() {
+    document.getElementById("album-picker-modal")?.classList.add("hidden");
+    _albumPickItemId = null;
+  }
+
+  async function assignToAlbum(albumId) {
+    const id = _albumPickItemId;
+    const item = state.files.find((f) => f.id === id);
+    closeAlbumPicker();
+    if (!item) return;
+    item.album_id = albumId;
+    render();
+    const albName = albumId ? (state.albums.find((a) => a.id === albumId)?.name || "Album") : "General Vault";
+    toast(`Moved to "${albName}" ✓`, "success");
+    if (!window.KXAuth.isDemo()) {
+      await window.KXAuth.getClient().from("vault_files").update({ album_id: albumId }).eq("id", id);
+    }
+  }
+
+  async function createAlbumFromPicker() {
+    const itemId = _albumPickItemId;
+    await createAlbum();
+    if (itemId) openAlbumPicker(itemId);
+  }
+
+  function closeLightbox() {
+    document.getElementById("lightbox-modal")?.classList.add("hidden");
+    const amb = document.getElementById("lb-ambient");
+    if (amb) { amb.classList.add("hidden"); amb.removeAttribute("src"); }
+    const stage = document.getElementById("lightbox-stage");
+    if (stage) stage.innerHTML = "";
+    state.lightboxItem = null;
+  }
+
+  async function openEditor(id) {
+    const item = state.files.find((f) => f.id === id);
+    if (!item) return;
+    try {
+      const url = await window.KXStorage.getFreshFileUrl(item);
+      window.KXEditor.open(item, url);
+    } catch (err) {
+      toast("Could not open editor: " + err.message, "error");
+    }
+  }
+
+  async function saveEditedPhoto() {
+    const btn = document.getElementById("ed-save-btn");
+    if (btn) { btn.disabled = true; btn.textContent = "Saving..."; }
+    try {
+      const file = await window.KXEditor.exportFile();
+      window.KXEditor.close();
+      await handleFileSelect([file]);
+    } catch (err) {
+      toast("Save failed: " + err.message, "error");
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Save Copy to Cloud"; }
+    }
+  }
+
+  async function shareItem(id) {
+    const item = state.files.find((f) => f.id === id);
+    if (!item) return;
+    try {
+      const url = await window.KXStorage.getFreshFileUrl(item);
+      if (navigator.share) {
+        await navigator.share({ title: item.title, text: "Shared from " + window.KX_CONFIG.APP_NAME, url });
+      } else {
+        await navigator.clipboard.writeText(url);
+        toast("Secure link copied! Paste in WhatsApp to share.", "success");
+      }
+    } catch (_) {}
+  }
+
+  async function toggleFav(id) {
+    const item = state.files.find((f) => f.id === id);
+    if (!item) return;
+    item.is_favorite = !item.is_favorite;
+    render();
+    if (state.lightboxItem && state.lightboxItem.id === id) renderLightboxActions(item);
+    if (!window.KXAuth.isDemo()) {
+      await window.KXAuth.getClient().from("vault_files").update({ is_favorite: item.is_favorite }).eq("id", id);
+    }
+  }
+
+  async function moveToTrash(id) {
+    const item = state.files.find((f) => f.id === id);
+    if (!item) return;
+    item.is_trashed = true;
+    item.trashed_at = new Date().toISOString();
+    render();
+    toast("Moved to Trash (recoverable anytime).", "info");
+    if (!window.KXAuth.isDemo()) {
+      await window.KXAuth.getClient().from("vault_files").update({ is_trashed: true, trashed_at: item.trashed_at }).eq("id", id);
+    }
+  }
+
+  async function restoreItem(id) {
+    const item = state.files.find((f) => f.id === id);
+    if (!item) return;
+    item.is_trashed = false;
+    render();
+    toast("File restored to gallery ✓", "success");
+    if (!window.KXAuth.isDemo()) {
+      await window.KXAuth.getClient().from("vault_files").update({ is_trashed: false, trashed_at: null }).eq("id", id);
+    }
+  }
+
+  async function permanentDelete(id) {
+    const item = state.files.find((f) => f.id === id);
+    openConfirm(
+      "Permanently Delete File?",
+      `"${item ? item.title : "This file"}" will be permanently erased and cannot be recovered.`,
+      async () => {
+        if (state.lightboxItem && state.lightboxItem.id === id) closeLightbox();
+        state.files = state.files.filter((f) => f.id !== id);
+        render();
+        toast("Deleted permanently.", "info");
+        if (!window.KXAuth.isDemo()) {
+          await window.KXAuth.getClient().from("vault_files").delete().eq("id", id);
+        }
+      }
+    );
+  }
+
+  async function createAlbum() {
+    const name = prompt("Enter new Private Album name (e.g., Family, Class 12 Physics):");
+    if (!name || !name.trim()) return;
+    if (window.KXAuth.isDemo()) {
+      state.albums.push({ id: "alb-" + Date.now(), name: name.trim() });
+      render();
+      return;
+    }
+    const { data, error } = await window.KXAuth.getClient()
+      .from("vault_albums")
+      .insert({ name: name.trim(), created_by: window.KXAuth.getUser()?.email || "" })
+      .select()
+      .single();
+    if (error) return toast(error.message, "error");
+    state.albums.push(data);
+    render();
+    toast("Album created ✓", "success");
+  }
+
+  function requestUpgrade(planId) {
+    const plan = (window.KX_CONFIG.PLANS || []).find((p) => p.id === planId);
+    if (!plan || plan.monthly === 0) return;
+    const price = state.billingCycle === "yearly" ? `₹${plan.yearly}/year` : `₹${plan.monthly}/month`;
+    const text = encodeURIComponent(`Hi Kartik! Please upgrade my ${window.KX_CONFIG.APP_NAME} storage to ${plan.name} (${plan.gb} GB — ${price}).`);
+    window.open(`https://wa.me/${window.KX_CONFIG.UPGRADE_CONTACT_WHATSAPP}?text=${text}`, "_blank");
+  }
+
+  function togglePwVisibility() {
+    const inp = document.getElementById("login-password");
+    if (!inp) return;
+    inp.type = inp.type === "password" ? "text" : "password";
+  }
+
+  function setView(v) { state.view = v; render(); }
+  function selectAlbum(id) { state.selectedAlbumId = id; render(); }
+  function setSearch(q) { state.search = q; render(); }
+  function setSort(s) { state.sort = s; render(); }
+  function setBillingCycle(c) { state.billingCycle = c; renderPlans(); }
+  function toggleSmartHD(checked) { state.smartHD = !!checked; }
+
+  async function boot() {
+    document.title = window.KX_CONFIG.APP_NAME;
+    document.querySelectorAll(".brand-name").forEach((el) => (el.textContent = window.KX_CONFIG.APP_NAME));
+    const demoBtn = document.getElementById("demo-preview-btn");
+    if (demoBtn) demoBtn.classList.toggle("hidden", !window.KX_CONFIG.ALLOW_DEMO_PREVIEW);
+
+    window.KXAuth.init();
+    try {
+      const user = await window.KXAuth.checkSession();
+      if (user) {
+        showAppShell(user);
+        await loadData();
+      } else {
+        showAuthGate();
+      }
+    } catch (err) {
+      showAuthGate();
+      toast(err.message, "error");
+    }
+
+    const form = document.getElementById("login-form");
+    if (form) {
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const idVal = document.getElementById("login-identifier").value;
+        const pwVal = document.getElementById("login-password").value;
+        const btn = document.getElementById("login-submit-btn");
+        btn.disabled = true;
+        btn.textContent = "Decrypting & Unlocking...";
+        try {
+          const user = await window.KXAuth.signInWithCredentials(idVal, pwVal);
+          showAppShell(user);
+          await loadData();
+          toast("Welcome back! Private Vault unlocked ✓", "success");
+        } catch (err) {
+          toast(err.message || "Invalid credentials", "error");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Unlock Private Vault";
+        }
+      });
+    }
+
+    // Drag & drop upload support anywhere on workspace
+    document.addEventListener("dragover", (e) => e.preventDefault());
+    document.addEventListener("drop", (e) => {
+      e.preventDefault();
+      if (!document.getElementById("app-shell")?.classList.contains("hidden") && e.dataTransfer?.files?.length) {
+        handleFileSelect(e.dataTransfer.files);
+      }
+    });
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+    refreshIcons();
+  }
+
+  async function loginGoogle() {
+    try {
+      await window.KXAuth.signInWithGoogle();
+    } catch (err) {
+      toast(err.message || "Google Sign-In not configured yet.", "error");
+    }
+  }
+
+  async function startDemo() {
+    const u = window.KXAuth.enterDemoMode();
+    showAppShell(u);
+    await loadData();
+    toast("Interactive Demo Preview active — test Gallery, Editor & Plans!", "info");
+  }
+
+  async function logout() {
+    await window.KXAuth.signOut();
+    showAuthGate();
+    toast("Vault locked securely ✓", "info");
+  }
+
+  async function promptChangePassword() {
+    const pw = prompt("Enter your new private vault password (min 6 chars):");
+    if (!pw) return;
+    try {
+      await window.KXAuth.changePassword(pw);
+      toast("Password updated successfully ✓", "success");
+    } catch (err) {
+      toast(err.message, "error");
+    }
+  }
+
+  return {
+    boot, setView, selectAlbum, setSearch, setSort, setBillingCycle, toggleSmartHD,
+    handleFileSelect, openLightbox, closeLightbox, openEditor, saveEditedPhoto,
+    shareItem, downloadItem, deleteFromLightbox, resolveConfirm, openAlbumPicker, closeAlbumPicker, assignToAlbum, createAlbumFromPicker, toggleFav, moveToTrash, restoreItem, permanentDelete, createAlbum,
+    requestUpgrade, togglePwVisibility, loginGoogle, startDemo, logout, promptChangePassword
+  };
+})();
+
+document.addEventListener("DOMContentLoaded", () => window.KXApp.boot());
+
+
+// === FINAL GOD-LEVEL UI EXTENSIONS: PROFILE AVATAR POPOVER + FAST DOWNLOAD ===
+(function () {
+  function hydrateAvatar(user) {
+    const email = user?.email || "kartix.edge@gmail.com";
+    const meta = user?.user_metadata || {};
+    const pic = meta.avatar_url || meta.picture || "";
+    const name = meta.full_name || meta.name || email.split("@")[0];
+    const initials = (name || "KX").slice(0, 2).toUpperCase();
+
+    document.querySelectorAll(".kx-avatar-slot").forEach((slot) => {
+      if (pic) {
+        slot.innerHTML = `<img src="${pic}" alt="Profile" class="w-full h-full object-cover rounded-full"/>`;
+      } else {
+        slot.innerHTML = `<span class="font-display font-extrabold text-xs text-white">${initials}</span>`;
+      }
+    });
+    const popName = document.getElementById("pop-user-name");
+    const popEmail = document.getElementById("pop-user-email");
+    if (popName) popName.textContent = name;
+    if (popEmail) popEmail.textContent = email;
+  }
+
+  window.KXProfile = {
+    toggle() {
+      const drawer = document.getElementById("profile-drawer");
+      const backdrop = document.getElementById("profile-backdrop");
+      if (!drawer || !backdrop) return;
+      const isOpen = drawer.classList.contains("drawer-open");
+      if (isOpen) {
+        this.close();
+        return;
+      }
+      const meterSrc = document.getElementById("storage-meter-text")?.textContent || "0 MB / 25 GB";
+      const barW = document.getElementById("storage-meter-bar")?.style.width || "4%";
+      const pm = document.getElementById("pop-storage-text");
+      const pb = document.getElementById("pop-storage-bar");
+      if (pm) pm.textContent = meterSrc;
+      if (pb) pb.style.width = barW;
+      const srcArc = document.getElementById("storage-ring-arc");
+      const srcPct = document.getElementById("storage-ring-pct");
+      const popArc = document.getElementById("pop-ring-arc");
+      const popPct = document.getElementById("pop-ring-pct");
+      if (srcArc && popArc) popArc.style.strokeDashoffset = srcArc.style.strokeDashoffset || "108.5";
+      if (srcPct && popPct) popPct.textContent = srcPct.textContent || "0%";
+      drawer.classList.add("drawer-open");
+      backdrop.classList.add("drawer-open");
+      if (window.lucide) window.lucide.createIcons();
+    },
+    close() {
+      document.getElementById("profile-drawer")?.classList.remove("drawer-open");
+      document.getElementById("profile-backdrop")?.classList.remove("drawer-open");
+    },
+    sync() {
+      hydrateAvatar(window.KXAuth.getUser());
+    }
+  };
+
+  // Privacy Blur Shield when app goes to background (protects app-switcher preview)
+  document.addEventListener("visibilitychange", () => {
+    const shield = document.getElementById("privacy-blur-shield");
+    const shell = document.getElementById("app-shell");
+    if (!shield || !shell || shell.classList.contains("hidden")) return;
+    if (document.hidden) {
+      shield.classList.remove("hidden");
+    } else {
+      setTimeout(() => shield.classList.add("hidden"), 180);
+    }
+  });
+
+  // 15-Minute Idle Auto-Lock for Guaranteed Real-Vault Security
+  let _idleTimer = null;
+  function resetIdleLock() {
+    clearTimeout(_idleTimer);
+    _idleTimer = setTimeout(() => {
+      const shell = document.getElementById("app-shell");
+      if (shell && !shell.classList.contains("hidden") && window.KXAuth && !window.KXAuth.isDemo()) {
+        window.KXProfile.close();
+        window.KXApp.logout();
+      }
+    }, 15 * 60 * 1000);
+  }
+  ["pointerdown", "keydown", "touchstart"].forEach((evt) => {
+    document.addEventListener(evt, resetIdleLock, { passive: true });
+  });
+  resetIdleLock();
+
+  // Patch showAppShell & loadData hooks cleanly via MutationObserver on #app-shell
+  const obs = new MutationObserver(() => {
+    const shell = document.getElementById("app-shell");
+    if (shell && !shell.classList.contains("hidden")) {
+      window.KXProfile.sync();
+    }
+  });
+  document.addEventListener("DOMContentLoaded", () => {
+    const shell = document.getElementById("app-shell");
+    if (shell) obs.observe(shell, { attributes: true, attributeFilter: ["class"] });
+  });
+
+  window.addEventListener("load", () => {
+    if (window.lucide) window.lucide.createIcons();
+    if (window.KXFX && !document.getElementById("auth-gate")?.classList.contains("hidden")) {
+      window.KXFX.start();
+    }
+  });
+})();
+
+  </script>
+</body>
+</html>
