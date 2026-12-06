@@ -37,7 +37,7 @@
     ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 99px; }
 
     .safe-top { padding-top: max(12px, env(safe-area-inset-top)); }
-    .safe-bottom { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+    .safe-bottom { padding-bottom: max(2px, env(safe-area-inset-bottom)); }
 
     .liquid-dock {
       background: rgba(9, 13, 28, 0.80);
@@ -114,8 +114,9 @@
     }
     .upload-satin-btn:active { transform: scale(0.95); }
     #profile-drawer {
-      transform: translateX(100%);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateX(105%);
+      transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform;
     }
     #profile-drawer.drawer-open {
       transform: translateX(0);
@@ -123,7 +124,7 @@
     #profile-backdrop {
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.24s ease;
+      transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1);
     }
     #profile-backdrop.drawer-open {
       opacity: 1;
@@ -238,17 +239,18 @@
     <canvas id="vault-particles" class="fixed inset-0 pointer-events-none z-0"></canvas>
 
     <!-- Top Brand Header (Visible on BOTH Desktop & Mobile — Eliminates Top Empty Space!) -->
-    <header class="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-8 pt-2 pb-1 flex items-center justify-between">
-      <div class="flex items-center gap-3 select-none">
-        <div class="relative w-10 h-10 rounded-xl bg-gradient-to-br from-fuchsia-600/35 via-indigo-600/30 to-sky-500/35 border border-indigo-400/40 flex items-center justify-center shadow-[0_0_24px_rgba(139,92,246,0.45),inset_0_1px_0_rgba(255,255,255,0.25)] backdrop-blur-md">
-          <span class="font-display font-black text-[15px] tracking-tight kx-grad">KX</span>
+    <header class="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-8 pt-1.5 pb-1 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 sm:gap-3 select-none shrink-0">
+        <div class="relative w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-fuchsia-600/35 via-indigo-600/30 to-sky-500/35 border border-indigo-400/40 flex items-center justify-center shadow-[0_0_20px_rgba(139,92,246,0.42),inset_0_1px_0_rgba(255,255,255,0.25)] backdrop-blur-md">
+          <span class="font-display font-black text-[13px] sm:text-[15px] tracking-tight kx-grad">KX</span>
         </div>
-        <span class="w-px h-5 bg-gradient-to-b from-fuchsia-500/50 via-indigo-400/50 to-sky-400/50"></span>
-        <span class="font-display font-extrabold text-[18px] tracking-tight leading-none"><span class="chrome-grad">Private</span> <span class="vault-grad">Vault</span></span>
+        <span class="w-px h-4 sm:h-5 bg-gradient-to-b from-fuchsia-500/50 via-indigo-400/50 to-sky-400/50"></span>
+        <span class="font-display font-extrabold text-[15px] sm:text-[18px] tracking-tight leading-none whitespace-nowrap"><span class="chrome-grad">Private</span> <span class="vault-grad">Vault</span></span>
       </div>
-      <div class="px-3 py-1.5 rounded-full bg-slate-950/80 border border-white/15 backdrop-blur-xl flex items-center gap-2 text-[11px] font-semibold text-slate-200">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] animate-pulse"></span>
-        <span>End-to-End Encrypted</span>
+      <div class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-slate-950/80 border border-white/15 backdrop-blur-xl flex items-center gap-1.5 text-[10px] sm:text-[11px] font-semibold text-slate-200 whitespace-nowrap shrink-0">
+        <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] animate-pulse shrink-0"></span>
+        <span class="sm:hidden">E2E Encrypted</span>
+        <span class="hidden sm:inline">End-to-End Encrypted</span>
       </div>
     </header>
 
@@ -511,63 +513,81 @@
         </div>
       </div>
 
-      <!-- FULL-HEIGHT PREMIUM RIGHT SLIDE-OVER PROFILE DRAWER -->
-      <div id="profile-backdrop" onclick="KXProfile.close()" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-md"></div>
-      <aside id="profile-drawer" class="fixed inset-y-0 right-0 z-50 w-[84vw] max-w-[336px] bg-[#070B19]/96 backdrop-blur-2xl border-l border-white/[0.11] shadow-[-20px_0_60px_rgba(0,0,0,0.8)] flex flex-col justify-between safe-top safe-bottom">
-        <div class="p-5 overflow-y-auto flex-1">
-          <!-- Top Header -->
-          <div class="flex items-center justify-between mb-5">
-            <span class="font-display text-xs font-bold uppercase tracking-widest text-slate-400">Account &amp; Vault</span>
-            <button onclick="KXProfile.close()" aria-label="Close menu" class="spring-btn w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 flex items-center justify-center text-slate-300 cursor-pointer">
-              <i data-lucide="x" class="w-4 h-4"></i>
+      <!-- SLEEK RIGHT SLIDE-OVER PROFILE DRAWER (MAIN SCREEN PEEKS THROUGH!) -->
+      <div id="profile-backdrop" onclick="KXProfile.close()" class="fixed inset-0 z-50 bg-slate-950/45 backdrop-blur-[3px]"></div>
+      <aside id="profile-drawer" class="fixed inset-y-0 right-0 z-50 w-[75vw] max-w-[304px] rounded-l-3xl bg-[#070B19]/92 backdrop-blur-2xl border-l border-indigo-400/25 shadow-[-24px_0_70px_rgba(0,0,0,0.78)] flex flex-col justify-between safe-top safe-bottom overflow-hidden">
+        <!-- Top Compact Content -->
+        <div class="px-4 pt-2 pb-3 overflow-y-auto flex-1">
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-display text-[11px] font-bold uppercase tracking-widest text-slate-400">Account</span>
+            <button onclick="KXProfile.close()" aria-label="Close menu" class="spring-btn w-7 h-7 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/10 flex items-center justify-center text-slate-300 cursor-pointer">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
             </button>
           </div>
 
           <!-- User Identity Card -->
-          <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.09] flex items-center gap-3.5 mb-5">
-            <div class="w-12 h-12 rounded-full p-[2px] bg-gradient-to-tr from-fuchsia-500 via-indigo-500 to-sky-400 shrink-0 shadow-lg shadow-indigo-600/20">
+          <div class="p-3 rounded-2xl bg-white/[0.04] border border-white/[0.09] flex items-center gap-3 mb-4">
+            <div class="w-11 h-11 rounded-full p-[2px] bg-gradient-to-tr from-fuchsia-500 via-indigo-500 to-sky-400 shrink-0 shadow-md shadow-indigo-600/20">
               <div class="kx-avatar-slot w-full h-full rounded-full bg-slate-950 flex items-center justify-center overflow-hidden">
-                <span class="font-display font-extrabold text-sm text-white">KX</span>
+                <span class="font-display font-extrabold text-xs text-white">KX</span>
               </div>
             </div>
             <div class="min-w-0 flex-1">
               <div id="pop-user-name" class="font-display font-bold text-sm text-white truncate">Kartik</div>
-              <div id="pop-user-email" class="text-[11.5px] text-slate-400 truncate">kartix.edge@gmail.com</div>
-              <span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/25 text-emerald-300 text-[9.5px] font-bold">
+              <div id="pop-user-email" class="text-[11px] text-slate-400 truncate">kartix.edge@gmail.com</div>
+              <span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/25 text-emerald-300 text-[9px] font-bold">
                 <i data-lucide="shield-check" class="w-2.5 h-2.5"></i> Verified Owner
               </span>
             </div>
           </div>
 
-          <!-- Cloud Storage Card -->
-          <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.09] mb-5">
-            <div class="flex justify-between items-center text-[11px] font-semibold text-slate-300 mb-2">
-              <span class="inline-flex items-center gap-1.5"><i data-lucide="hard-drive" class="w-3.5 h-3.5 text-indigo-400"></i> Cloud Storage</span>
-              <span id="pop-storage-text" class="text-sky-300 font-bold">0 MB / 25 GB</span>
-            </div>
-            <div class="w-full h-1.5 rounded-full bg-slate-800/90 overflow-hidden mb-3">
-              <div id="pop-storage-bar" class="h-full bg-gradient-to-r from-fuchsia-500 via-indigo-500 to-sky-400 rounded-full transition-all" style="width: 4%"></div>
-            </div>
-            <button onclick="KXProfile.close(); KXApp.setView('plans')" class="spring-btn upgrade-glass-btn w-full py-2.5 rounded-xl text-white text-xs font-display font-bold flex items-center justify-center gap-1.5 cursor-pointer">
-              <i data-lucide="zap" class="w-3.5 h-3.5 text-sky-300"></i> <span class="chrome-grad">Upgrade Cloud Storage</span>
-            </button>
-          </div>
-
           <!-- Clean Navigation Links -->
           <div class="space-y-1 text-xs font-semibold text-slate-200">
-            <button onclick="KXProfile.close(); KXApp.setView('albums')" class="spring-btn w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/[0.06] flex items-center gap-3 cursor-pointer"><span class="w-7 h-7 rounded-lg bg-sky-500/15 text-sky-400 flex items-center justify-center"><i data-lucide="folder-heart" class="w-4 h-4"></i></span><span>Private Albums</span></button>
-            <button onclick="KXProfile.close(); KXApp.setView('favorites')" class="spring-btn w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/[0.06] flex items-center gap-3 cursor-pointer"><span class="w-7 h-7 rounded-lg bg-rose-500/15 text-rose-400 flex items-center justify-center"><i data-lucide="heart" class="w-4 h-4"></i></span><span>Favorites</span></button>
-            <button onclick="KXProfile.close(); KXApp.setView('trash')" class="spring-btn w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/[0.06] flex items-center gap-3 cursor-pointer"><span class="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center"><i data-lucide="trash-2" class="w-4 h-4"></i></span><span>Recently Deleted</span></button>
-            <button onclick="KXProfile.close(); KXApp.promptChangePassword()" class="spring-btn w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/[0.06] flex items-center gap-3 cursor-pointer"><span class="w-7 h-7 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center"><i data-lucide="key-round" class="w-4 h-4"></i></span><span>Change Vault Password</span></button>
+            <button onclick="KXProfile.close(); KXApp.setView('albums')" class="spring-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/[0.06] flex items-center gap-3 cursor-pointer"><span class="w-7 h-7 rounded-lg bg-sky-500/15 text-sky-400 flex items-center justify-center"><i data-lucide="folder-heart" class="w-4 h-4"></i></span><span>Private Albums</span></button>
+            <button onclick="KXProfile.close(); KXApp.setView('favorites')" class="spring-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/[0.06] flex items-center gap-3 cursor-pointer"><span class="w-7 h-7 rounded-lg bg-rose-500/15 text-rose-400 flex items-center justify-center"><i data-lucide="heart" class="w-4 h-4"></i></span><span>Favorites</span></button>
+            <button onclick="KXProfile.close(); KXApp.setView('trash')" class="spring-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/[0.06] flex items-center gap-3 cursor-pointer"><span class="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center"><i data-lucide="trash-2" class="w-4 h-4"></i></span><span>Recently Deleted</span></button>
+            <button onclick="KXProfile.close(); KXApp.promptChangePassword()" class="spring-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/[0.06] flex items-center gap-3 cursor-pointer"><span class="w-7 h-7 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center"><i data-lucide="key-round" class="w-4 h-4"></i></span><span>Change Vault Password</span></button>
           </div>
         </div>
 
-        <!-- Pinned Footer: Lock & Sign Out -->
-        <div class="p-4 border-t border-white/[0.08] bg-slate-950/60">
-          <button onclick="KXProfile.close(); KXApp.logout()" class="spring-btn w-full py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer">
-            <i data-lucide="lock" class="w-4 h-4"></i> Lock &amp; Sign Out
+        <!-- Bottom Pinned: Laptop-Style Circular Neon Storage Ring + Lock & Sign Out -->
+        <div class="p-3.5 pt-2.5 border-t border-white/[0.08] bg-slate-950/55 space-y-2.5">
+          <div class="p-3 rounded-2xl bg-white/[0.03] border border-white/[0.09] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+            <div class="flex items-center gap-3 mb-2.5">
+              <div class="relative w-11 h-11 shrink-0 flex items-center justify-center">
+                <svg class="w-11 h-11 -rotate-90" viewBox="0 0 44 44">
+                  <defs>
+                    <linearGradient id="kxPopRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#D946EF" />
+                      <stop offset="50%" stop-color="#6366F1" />
+                      <stop offset="100%" stop-color="#38BDF8" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="4" />
+                  <circle id="pop-ring-arc" cx="22" cy="22" r="18" fill="none" stroke="url(#kxPopRingGrad)" stroke-width="4" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="108.5" style="transition: stroke-dashoffset 0.5s cubic-bezier(0.22,1,0.36,1);" />
+                </svg>
+                <span id="pop-ring-pct" class="absolute text-[9.5px] font-extrabold text-white">0%</span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between text-xs font-bold text-white">
+                  <span>Cloud Space</span>
+                  <span class="text-[9px] text-emerald-400 font-extrabold">ACTIVE</span>
+                </div>
+                <div id="pop-storage-text" class="text-[10.5px] text-slate-400 mt-0.5 truncate">0 MB / 25 GB</div>
+                <div class="w-full h-1 rounded-full bg-slate-800/80 overflow-hidden mt-1.5">
+                  <div id="pop-storage-bar" class="h-full bg-gradient-to-r from-fuchsia-500 via-indigo-500 to-sky-400 rounded-full transition-all" style="width: 4%"></div>
+                </div>
+              </div>
+            </div>
+            <button onclick="KXProfile.close(); KXApp.setView('plans')" class="spring-btn upgrade-glass-btn w-full py-2 rounded-xl text-white text-xs font-display font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+              <i data-lucide="zap" class="w-3.5 h-3.5 text-sky-300"></i> <span class="chrome-grad">Upgrade Plans</span>
+            </button>
+          </div>
+
+          <button onclick="KXProfile.close(); KXApp.logout()" class="spring-btn w-full py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer">
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i> Lock &amp; Sign Out
           </button>
-          <p class="text-[10px] text-center text-slate-500 mt-2.5 font-medium">Zero-Trust RLS • 15m Idle Auto-Lock Active</p>
+          <p class="text-[9.5px] text-center text-slate-500 font-medium">Zero-Trust RLS • 15m Idle Auto-Lock</p>
         </div>
       </aside>
 
@@ -711,7 +731,7 @@
     </main>
 
     <!-- iPhone 18 Pro Slim 5-Tab Cyber-Luxury Bottom Navigation -->
-    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#050814]/94 backdrop-blur-2xl border-t border-white/[0.08] px-1 pt-0.5 safe-bottom flex items-center justify-around text-[9.5px] font-semibold shadow-[0_-10px_30px_rgba(0,0,0,0.6)]">
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#050814]/95 backdrop-blur-2xl border-t border-white/[0.08] px-1 pt-0 safe-bottom flex items-center justify-around text-[9.5px] font-semibold shadow-[0_-8px_24px_rgba(0,0,0,0.55)]">
       <button data-mob-nav="all" onclick="KXApp.setView('all')" class="mob-tab flex-1 py-1 flex flex-col items-center gap-0.5">
         <span class="mob-dot"></span>
         <span class="mob-icon-wrap w-7 h-6 rounded-full flex items-center justify-center transition"><i data-lucide="layout-grid" class="w-[16px] h-[16px]"></i></span>
@@ -2400,6 +2420,12 @@ document.addEventListener("DOMContentLoaded", () => window.KXApp.boot());
       const pb = document.getElementById("pop-storage-bar");
       if (pm) pm.textContent = meterSrc;
       if (pb) pb.style.width = barW;
+      const srcArc = document.getElementById("storage-ring-arc");
+      const srcPct = document.getElementById("storage-ring-pct");
+      const popArc = document.getElementById("pop-ring-arc");
+      const popPct = document.getElementById("pop-ring-pct");
+      if (srcArc && popArc) popArc.style.strokeDashoffset = srcArc.style.strokeDashoffset || "108.5";
+      if (srcPct && popPct) popPct.textContent = srcPct.textContent || "0%";
       drawer.classList.add("drawer-open");
       backdrop.classList.add("drawer-open");
       if (window.lucide) window.lucide.createIcons();
