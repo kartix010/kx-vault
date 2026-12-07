@@ -1,13 +1,13 @@
 {
-  "id": "/kx-vault/",
-  "name": "KX Private Vault",
-  "short_name": "KX Vault",
-  "description": "Encrypted Private Cloud Gallery, Photo Studio & Document Vault",
+  "id": "/",
+  "name": "Yogi Cloud",
+  "short_name": "Yogi Cloud",
+  "description": "Yogi Cloud \u2014 Encrypted Personal Cloud Gallery, Photo Studio & Document Vault",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#030510",
-  "theme_color": "#030510",
+  "theme_color": "#050814",
   "orientation": "portrait-primary",
   "icons": [
     {
