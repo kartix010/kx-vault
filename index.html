@@ -505,7 +505,7 @@
               <span>Cloud Space</span>
               <span class="text-[9.5px] text-emerald-400 font-extrabold">ACTIVE</span>
             </div>
-            <div id="storage-meter-text" class="text-[11px] text-slate-400 mt-0.5 truncate">0 MB / 25 GB</div>
+            <div id="storage-meter-text" class="text-[11px] text-slate-400 mt-0.5 truncate">0 MB / 50 GB</div>
             <div class="w-full h-1 rounded-full bg-slate-800/80 overflow-hidden mt-1.5">
               <div id="storage-meter-bar" class="h-full bg-gradient-to-r from-fuchsia-500 via-indigo-500 to-sky-400 rounded-full transition-all" style="width: 4%"></div>
             </div>
@@ -607,7 +607,7 @@
                   <span>Cloud Space</span>
                   <span class="text-[9px] text-emerald-400 font-extrabold">ACTIVE</span>
                 </div>
-                <div id="pop-storage-text" class="text-[10.5px] text-slate-400 mt-0.5 truncate">0 MB / 25 GB</div>
+                <div id="pop-storage-text" class="text-[10.5px] text-slate-400 mt-0.5 truncate">0 MB / 50 GB</div>
                 <div class="w-full h-1 rounded-full bg-slate-800/80 overflow-hidden mt-1.5">
                   <div id="pop-storage-bar" class="h-full bg-gradient-to-r from-fuchsia-500 via-indigo-500 to-sky-400 rounded-full transition-all" style="width: 4%"></div>
                 </div>
@@ -936,17 +936,17 @@ window.KX_CONFIG = {
   },
 
   // 5. Storage Quota & Plans (Teacher-Friendly Pricing)
-  DEFAULT_QUOTA_GB: 25,
+  DEFAULT_QUOTA_GB: 50,
   PLANS: [
     {
       id: "starter",
       name: "Starter Free",
-      gb: 25,
+      gb: 50,
       monthly: 0,
       yearly: 0,
       badge: "CURRENT PLAN",
       features: [
-        "25 GB Effective Smart-HD Cloud",
+        "50 GB Effective Smart-HD Cloud",
         "Photos, Videos & Private PDFs",
         "Built-in Crop & Filter Photo Editor",
         "30-Day Trash Recovery & 1-Tap Share"
@@ -955,12 +955,12 @@ window.KX_CONFIG = {
     {
       id: "plus",
       name: "Plus Cloud",
-      gb: 50,
+      gb: 100,
       monthly: 99,
       yearly: 999,
       badge: "POPULAR",
       features: [
-        "50 GB High-Speed Private Storage",
+        "100 GB High-Speed Private Storage",
         "Original Uncompressed Raw Photos",
         "Full HD Video Streaming (Zero Lag)",
         "Priority Support & Custom Albums"
@@ -1821,7 +1821,7 @@ window.KXApp = (function () {
   function updateStatsAndMeter() {
     const active = state.files.filter((f) => !f.is_trashed);
     const usedBytes = state.files.reduce((acc, f) => acc + (Number(f.size_bytes) || 0), 0);
-    const quotaBytes = (window.KX_CONFIG.DEFAULT_QUOTA_GB || 25) * 1073741824;
+    const quotaBytes = (window.KX_CONFIG.DEFAULT_QUOTA_GB || 50) * 1073741824;
     const pct = Math.min(100, Math.max(2, (usedBytes / quotaBytes) * 100));
 
     const textEl = document.getElementById("storage-meter-text");
@@ -2695,7 +2695,7 @@ document.addEventListener("DOMContentLoaded", () => window.KXApp.boot());
         this.close();
         return;
       }
-      const meterSrc = document.getElementById("storage-meter-text")?.textContent || "0 MB / 25 GB";
+      const meterSrc = document.getElementById("storage-meter-text")?.textContent || "0 MB / 50 GB";
       const barW = document.getElementById("storage-meter-bar")?.style.width || "4%";
       const pm = document.getElementById("pop-storage-text");
       const pb = document.getElementById("pop-storage-bar");
